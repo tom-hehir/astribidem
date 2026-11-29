@@ -129,8 +129,8 @@ chunk covers `chunk_rows` rows of the first survey in a pair, and at most
 `workers` chunks are in memory at once. By default there is one chunk per
 worker, which holds a pair's complete edge set at once, so set `chunk_rows` when
 edge memory is the limit. Very small chunks can slow the build. `workers=-1`
-uses every CPU available to the process, such as the CPUs a Slurm job or
-`taskset` allows, rather than every CPU of the machine.
+uses every CPU available to the process, as `os.process_cpu_count()` reports:
+on Linux, only the CPUs that a Slurm job, `taskset` or a container allows.
 
 Streaming bounds only the edges. Every survey's XYZ, KD-tree and dedupe
 results stay in memory for the build. Caller-retained RA/Dec arrays also

@@ -136,16 +136,11 @@ MIN_CHUNK_ROWS = 250_000
 def available_cpu_count() -> int:
     """The number of CPUs this process may run on, at least 1.
 
-    Unlike ``os.cpu_count()``, this respects a CPU affinity mask such as the
-    one Slurm, ``taskset`` or a container sets.
+    Unlike ``os.cpu_count()``, this honours the CPU affinity mask where the OS
+    has one (Linux), such as the mask Slurm, ``taskset`` or a container sets;
+    elsewhere it counts every CPU of the machine.
     """
-    if hasattr(os, "process_cpu_count"):  # Python 3.13+
-        count = os.process_cpu_count()
-    elif hasattr(os, "sched_getaffinity"):  # Linux
-        count = len(os.sched_getaffinity(0))
-    else:
-        count = os.cpu_count()
-    return count or 1
+    return os.process_cpu_count() or 1
 
 
 def resolve_workers(workers: int) -> int:

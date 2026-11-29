@@ -2,10 +2,13 @@
 
 ## Unreleased
 
+- Python 3.11 and 3.12 are no longer supported; astribidem requires Python
+  3.13 or later.
 - `workers=-1` uses every CPU available to the process, as reported by
-  `os.process_cpu_count()` (Python 3.13+) or the CPU affinity mask, instead of
-  every CPU of the machine. A process limited to fewer CPUs, as under Slurm,
-  `taskset` or a container, no longer starts more threads than it can run.
+  `os.process_cpu_count()`, instead of every CPU of the machine. On Linux this
+  honours the CPU affinity mask, so a process limited to fewer CPUs, as under
+  Slurm, `taskset` or a container, no longer starts more threads than it can
+  run.
 
 ## 0.0.0a3 — 2026-11-27
 

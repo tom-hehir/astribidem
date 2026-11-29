@@ -130,24 +130,13 @@ def test_temporary_inputs_are_released_before_spatial_queries(
         return original(tree, radius)
 
     monkeypatch.setattr(SkyPositionTree, "self_pairs", self_pairs)
-    # Explicit keywords leave ownership with the callee. Python 3.11 keeps
-    # an extra caller-side argument tuple alive when forwarding **kwargs.
+    settings = {"radius_arcsec": 1.0, "dedupe_radius_arcsec": 0.2}
     if route == "crossmatch":
-        crossmatch(
-            inputs(),
-            radius_arcsec=1.0,
-            dedupe_radius_arcsec=0.2,
-            mode=EntitywiseCrossmatchConfig(),
-        )
+        crossmatch(inputs(), mode=EntitywiseCrossmatchConfig(), **settings)
     elif route == "edges":
-        build_edges(inputs(), radius_arcsec=1.0, dedupe_radius_arcsec=0.2)
+        build_edges(inputs(), **settings)
     else:
-        build_edges_to_directory(
-            inputs(),
-            tmp_path,
-            radius_arcsec=1.0,
-            dedupe_radius_arcsec=0.2,
-        )
+        build_edges_to_directory(inputs(), tmp_path, **settings)
     assert len(queried) == 2
 
 
