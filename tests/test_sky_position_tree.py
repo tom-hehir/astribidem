@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import pickle
 
 import numpy as np
@@ -10,6 +11,7 @@ import pytest
 from astribidem.sky_position_tree import (
     SkyPositionTree,
     arcsec_to_chord,
+    available_cpu_count,
     chord_to_arcsec,
     radec_to_xyz,
     resolve_workers,
@@ -141,6 +143,65 @@ def test_validation_errors():
         tree.all_pairs(tree, 1.0, k=0)
     with pytest.raises(ValueError, match="workers"):
         resolve_workers(0)
+
+
+def _set_cpu_functions(monkeypatch, *, process=None, affinity=None, machine=None):
+    """Replace the OS CPU-count functions; ``None`` removes or empties one."""
+    for name, value in (
+        ("process_cpu_count", process),
+        ("sched_getaffinity", affinity),
+    ):
+        if value is None:
+            monkeypatch.delattr(os, name, raising=False)
+        else:
+            monkeypatch.setattr(os, name, value, raising=False)
+    monkeypatch.setattr(os, "cpu_count", lambda: machine)
+
+
+def test_available_cpu_count_prefers_process_cpu_count(monkeypatch):
+    _set_cpu_functions(
+        monkeypatch,
+        process=lambda: 3,
+        affinity=lambda pid: {0, 1, 2, 3, 4},
+        machine=40,
+    )
+    assert available_cpu_count() == 3
+    assert resolve_workers(-1) == 3
+
+
+def test_available_cpu_count_falls_back_to_affinity_mask(monkeypatch):
+    def affinity(pid):
+        assert pid == 0
+        return {2, 5, 7, 9}
+
+    _set_cpu_functions(monkeypatch, affinity=affinity, machine=40)
+    assert available_cpu_count() == 4
+    assert resolve_workers(-1) == 4
+
+
+def test_available_cpu_count_falls_back_to_cpu_count(monkeypatch):
+    _set_cpu_functions(monkeypatch, machine=40)
+    assert available_cpu_count() == 40
+    assert resolve_workers(-1) == 40
+
+
+@pytest.mark.parametrize("process", [None, lambda: None])
+def test_available_cpu_count_is_at_least_one(monkeypatch, process):
+    _set_cpu_functions(monkeypatch, process=process, machine=None)
+    assert available_cpu_count() == 1
+    assert resolve_workers(-1) == 1
+
+
+@pytest.mark.parametrize("workers", [1, 2, 64])
+def test_resolve_workers_keeps_positive_counts(monkeypatch, workers):
+    _set_cpu_functions(monkeypatch, process=lambda: 3, machine=40)
+    assert resolve_workers(workers) == workers
+
+
+@pytest.mark.parametrize("workers", [0, -2, -40])
+def test_resolve_workers_rejects_other_counts(workers):
+    with pytest.raises(ValueError, match="workers must be >= 1 or -1"):
+        resolve_workers(workers)
 
 
 def test_radec_chord_roundtrip():
