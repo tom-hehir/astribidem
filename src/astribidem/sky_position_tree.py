@@ -133,12 +133,27 @@ def chord_to_arcsec(chord: np.ndarray) -> np.ndarray:
 MIN_CHUNK_ROWS = 250_000
 
 
+def available_cpu_count() -> int:
+    """The number of CPUs this process may run on, at least 1.
+
+    Unlike ``os.cpu_count()``, this honours the CPU affinity mask where the OS
+    has one (Linux), such as the mask Slurm, ``taskset`` or a container sets;
+    elsewhere it counts every CPU of the machine.
+    """
+    return os.process_cpu_count() or 1
+
+
 def resolve_workers(workers: int) -> int:
-    """Normalize a worker count: ``-1`` means all cores, otherwise >= 1."""
+    """Normalize a worker count: ``-1`` means every CPU available to the process.
+
+    Otherwise ``workers`` must be >= 1. See ``available_cpu_count``.
+    """
     if workers == -1:
-        return os.cpu_count() or 1
+        return available_cpu_count()
     if workers < 1:
-        raise ValueError(f"workers must be >= 1 or -1 (all cores), got {workers}")
+        raise ValueError(
+            f"workers must be >= 1 or -1 (every available CPU), got {workers}"
+        )
     return workers
 
 
@@ -238,9 +253,9 @@ class SkyPositionTree:
         when aligned to a single known degenerate policy within the same run,
         so any persisted or shared edge product must never be built from it.
 
-        ``workers`` (``-1`` = all cores, ``1`` = serial one-shot) parallelizes
-        the ``k=None`` join by chunking this tree's rows; output is
-        bit-identical to the serial call.
+        ``workers`` (``-1`` = every CPU available to the process, ``1`` =
+        serial one-shot) parallelizes the ``k=None`` join by chunking this
+        tree's rows; output is bit-identical to the serial call.
 
         Raises:
             ValueError: ``radius_arcsec`` is not a positive finite number.

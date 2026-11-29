@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import pickle
 
 import numpy as np
@@ -10,6 +11,7 @@ import pytest
 from astribidem.sky_position_tree import (
     SkyPositionTree,
     arcsec_to_chord,
+    available_cpu_count,
     chord_to_arcsec,
     radec_to_xyz,
     resolve_workers,
@@ -141,6 +143,25 @@ def test_validation_errors():
         tree.all_pairs(tree, 1.0, k=0)
     with pytest.raises(ValueError, match="workers"):
         resolve_workers(0)
+
+
+@pytest.mark.parametrize("count,expected", [(3, 3), (None, 1)])
+def test_available_cpu_count_uses_process_cpu_count(monkeypatch, count, expected):
+    monkeypatch.setattr(os, "process_cpu_count", lambda: count)
+    assert available_cpu_count() == expected
+    assert resolve_workers(-1) == expected
+
+
+@pytest.mark.parametrize("workers", [1, 2, 64])
+def test_resolve_workers_keeps_positive_counts(monkeypatch, workers):
+    monkeypatch.setattr(os, "process_cpu_count", lambda: 3)
+    assert resolve_workers(workers) == workers
+
+
+@pytest.mark.parametrize("workers", [0, -2, -40])
+def test_resolve_workers_rejects_other_counts(workers):
+    with pytest.raises(ValueError, match="workers must be >= 1 or -1"):
+        resolve_workers(workers)
 
 
 def test_radec_chord_roundtrip():

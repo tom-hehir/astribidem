@@ -19,7 +19,7 @@ astribidem fails its test. Update `uv.lock` with `uv lock` when changing
 dependencies. It fixes the
 development tools; consumers resolve the ranges in `pyproject.toml`. CI tests
 the built wheel with current compatible dependencies on Ubuntu and Python 3.14.
-The package still accepts Python 3.11+, but CI only exercises Python 3.14.
+The package accepts Python 3.13+, but CI only exercises Python 3.14.
 DuckDB 1.5 is required for the Arrow reader used by sorted segment resolution.
 
 CI runs on pull requests, pushes to `main`, and manual dispatch. Its three jobs
