@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.0.0a4 — 2026-11-30
 
 - Python 3.11 and 3.12 are no longer supported; astribidem requires Python
   3.13 or later.
