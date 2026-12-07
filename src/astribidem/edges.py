@@ -398,6 +398,7 @@ def build_edges(
     pairs: Iterable[tuple[str, str]] | None = None,
     workers: int = 1,
     tree_config: KDTreeConfig | None = None,
+    chunk_tree_config: KDTreeConfig | None = None,
 ) -> CandidateEdges:
     """Dedupe every survey and find every in-radius pair between surveys.
 
@@ -413,7 +414,9 @@ def build_edges(
     ``pairs`` restricts the pairs built (default: all), for modes over those
     pairs. Coordinates must already be cleaned.
     """
-    trees = sky_position_trees(coordinates, tree_config=tree_config)
+    trees = sky_position_trees(
+        coordinates, tree_config=tree_config, chunk_tree_config=chunk_tree_config
+    )
     del coordinates
     return build_edges_from_trees(
         trees,
@@ -430,10 +433,19 @@ def sky_position_trees(
     coordinates: Mapping[str, tuple[ArrayLike, ArrayLike]],
     *,
     tree_config: KDTreeConfig | None = None,
+    chunk_tree_config: KDTreeConfig | None = None,
 ) -> dict[str, SkyPositionTree]:
     """Each survey's tree, in survey order; the trees keep no RA/Dec references."""
     tree_config = resolve_tree_config(tree_config)
+    if chunk_tree_config is not None:
+        chunk_tree_config = resolve_tree_config(chunk_tree_config)
     return {
-        name: SkyPositionTree(ra, dec, name=name, tree_config=tree_config)
+        name: SkyPositionTree(
+            ra,
+            dec,
+            name=name,
+            tree_config=tree_config,
+            chunk_tree_config=chunk_tree_config,
+        )
         for name, (ra, dec) in coordinates.items()
     }

@@ -1,10 +1,9 @@
 # Separate construction settings for temporary query trees
 
-Status: agreed as a separately reviewable production change. The research is
-closed, with SciPy and its defaults retained. No override is implemented by
-this documentation-only close-out. The configuration prerequisite is saved
-in the [research archive](../experiments/README.md); current main uses
-`SkyPositionTree` and must not receive the old API implementation unchanged.
+Status: implemented in this separate follow-up to the SciPy configuration
+PR. The research is closed, with SciPy and its defaults retained. The override
+is optional and inherits the main configuration by default. The experimental
+backends remain in the [research archive](../experiments/README.md).
 
 ## Motivation
 
@@ -19,11 +18,11 @@ Chunks are input-row slices, not spatial partitions. A randomly ordered
 chunk can cover the full footprint. Their optimum cannot be inferred from
 benchmarks that apply the same settings to both sides of an unchunked join.
 
-## Proposed interface
+## Interface
 
-Add optional `chunk_tree_config: KDTreeConfig | None = None` alongside
-`tree_config` at spatial preparation entry points. Reuse the existing
-immutable configuration type; do not introduce separate scalar arguments.
+Optional `chunk_tree_config: KDTreeConfig | None = None` alongside
+`tree_config` is accepted at spatial preparation entry points. It reuses the existing
+immutable configuration type.
 
 - `None` inherits the main-tree configuration.
 - Store the effective configuration on `SkyPositionTree`; apply it only when
@@ -47,9 +46,9 @@ not a general default recommendation; more chunk sizes and real inputs
 remain to be tested. The experiment uses a subclass only and does not
 implement the proposed public configuration argument.
 
-The future PR should include inheritance and override propagation tests,
+The implementation includes inheritance and override propagation tests,
 single-chunk reuse, pair/distance equality, streamed and band-plan coverage,
-and documentation of when the override takes effect. Keep it independent
+saved-tree compatibility, and documentation of when the override takes effect. It is independent
 of the research notes and alternative-backend experiments. The existing
-main-tree configuration change is its prerequisite; isolate the override
-diff accordingly when preparing the PR.
+main-tree configuration change is its prerequisite; the stacked PR contains
+only the override diff.

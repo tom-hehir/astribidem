@@ -182,8 +182,8 @@ queries need not suit complete radius joins.
 
 The same optional argument is accepted by `crossmatch`, `build_edges`,
 `build_edges_to_directory`, `match_hub_and_spoke`, `SkyPositionTree`,
-`build_edges_by_band` and `prepare_band_build`. It applies to every tree in
-that build, including deduplication and temporary query-chunk trees. A band
+`build_edges_by_band` and `prepare_band_build`. It applies to main trees and, by
+default, temporary query-chunk trees. A band
 plan saves the configuration so separately launched `build_band` workers
 use the same settings. The temporary plan is removed by the boundary sweep.
 Saved `SkyPositionTree` objects retain their configuration, including when
@@ -192,6 +192,40 @@ option existed load with the original defaults. With `build_edges_from_trees`
 or `build_edges_from_trees_to_directory`, configure each tree at construction;
 these functions use the existing trees without rebuilding them.
 Construction settings do not enter scientific result metadata.
+
+### Separate settings for temporary trees
+
+The same construction entry points also accept
+`chunk_tree_config: KDTreeConfig | None = None`. By default, temporary source
+chunk trees inherit `tree_config`. Supply an override when their short lifetime
+makes a different build/query tradeoff worthwhile:
+
+```python
+edges = build_edges(
+    coordinates,
+    radius_arcsec=1.0,
+    dedupe_radius_arcsec=0.1,
+    workers=4,
+    tree_config=KDTreeConfig(),
+    chunk_tree_config=KDTreeConfig(compact_nodes=False, balanced_tree=False),
+)
+```
+
+The override affects only temporary source trees in complete-radius chunked
+joins. The shared target tree, self-searches and nearest-k queries use the
+main tree. If the query is a single full-length chunk, the existing main tree
+is reused and the override has no effect. `workers=4` does not guarantee four
+chunks for small inputs; streamed builds can set `chunk_rows` explicitly.
+
+Saved trees retain both effective configurations. Band plans record the
+optional override for separate workers; region trees remain main trees within
+their region. Prebuilt-tree callers set the override when constructing their
+`SkyPositionTree` objects. Omitting it preserves previous behaviour.
+
+This is an optional performance control, not a recommendation to disable
+compaction or balancing globally. Measure the complete join at representative
+sizes, densities and chunk sizes. Row chunks can span the whole footprint;
+they are not necessarily small spatial regions.
 
 Coordinate copying remains disabled because trees own their XYZ buffers.
 SciPy's `boxsize` describes Cartesian periodicity, not spherical geometry,

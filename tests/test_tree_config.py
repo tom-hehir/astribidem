@@ -211,3 +211,156 @@ def test_tree_state_from_before_configuration_support_uses_defaults():
     restored.__setstate__({"tree": original.tree})
     assert restored.tree_config == KDTreeConfig()
     assert len(list(restored.all_pairs_chunks(original, 1.0, chunk_rows=1))) == 2
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        "memory",
+        "crossmatch",
+        "streamed",
+        "banded",
+        "band_tasks",
+        "hub",
+        "trees",
+        "streamed_trees",
+    ],
+)
+def test_chunk_override_reaches_temporary_trees_only(tmp_path, monkeypatch, route):
+    ra = (359.99999 + np.arange(12) * 0.1 / 3600) % 360
+    ra[1] = ra[0]
+    surveys = {"a": (ra, np.full(12, 0.5)), "b": (ra + 1e-8, np.full(12, 0.5))}
+    settings = dict(radius_arcsec=1.0, dedupe_radius_arcsec=0.01)
+    mode = EntitywiseCrossmatchConfig()
+    main = KDTreeConfig(leafsize=4, compact_nodes=True, balanced_tree=False)
+    chunk = KDTreeConfig(leafsize=2, compact_nodes=False, balanced_tree=False)
+    config = dict(tree_config=main, chunk_tree_config=chunk)
+    expected = crossmatch(surveys, mode=mode, **settings)
+    hub_settings = dict(
+        anchor="a",
+        links={"b": SpatialLink(1.0)},
+        coordinates=surveys,
+        dedupe_radius_arcsec=0.01,
+    )
+    if route == "hub":
+        expected = match_hub_and_spoke(**hub_settings)
+    built = []
+    original = kernel_module.cKDTree
+
+    def make_tree(xyz, **kwargs):
+        built.append((len(xyz), kwargs))
+        return original(xyz, **kwargs)
+
+    monkeypatch.setattr(kernel_module, "cKDTree", make_tree)
+    monkeypatch.setattr(kernel_module, "MIN_CHUNK_ROWS", 2)
+    directory = tmp_path / "edges"
+    if route in ("trees", "streamed_trees"):
+        trees = {
+            name: SkyPositionTree(*coords, **config) for name, coords in surveys.items()
+        }
+        if route == "trees":
+            actual = resolve(build_edges_from_trees(trees, workers=2, **settings), mode)
+        else:
+            build_edges_from_trees_to_directory(
+                trees, directory, chunk_rows=3, workers=2, **settings
+            )
+            actual = resolve(read_edges(directory), mode)
+    elif route == "memory":
+        actual = resolve(build_edges(surveys, workers=2, **config, **settings), mode)
+    elif route == "crossmatch":
+        actual = crossmatch(surveys, mode=mode, workers=2, **config, **settings)
+    elif route == "hub":
+        actual = match_hub_and_spoke(workers=2, **config, **hub_settings)
+    elif route == "streamed":
+        build_edges_to_directory(
+            surveys, directory, chunk_rows=3, workers=2, **config, **settings
+        )
+        actual = resolve(read_edges(directory), mode)
+    else:
+        layout = tmp_path / "layout"
+        write_band_layout(
+            layout, {n: [c] for n, c in surveys.items()}, band_height_deg=1.0
+        )
+        if route == "banded":
+            build_edges_by_band(layout, directory, workers=2, **config, **settings)
+        else:
+            bands = prepare_band_build(layout, directory, **config, **settings)
+            plan = json.loads((directory / "band-build.json").read_text())
+            assert plan["chunk_tree_config"] == asdict(chunk)
+            for band in bands:
+                build_band(directory, band, workers=2)
+            sweep_boundaries(directory)
+        actual = resolve(read_edges(directory), mode)
+    assert actual.equals(expected, check_metadata=True)
+    assert any(n == 12 for n, _ in built)
+    assert any(0 < n < 12 for n, _ in built)
+    for n, kwargs in built:
+        assert kwargs == asdict(main if n in (0, 12) else chunk)
+
+
+def test_chunk_override_does_not_rebuild_single_chunk_or_knn(monkeypatch):
+    main = KDTreeConfig(leafsize=4, compact_nodes=True, balanced_tree=False)
+    chunk = KDTreeConfig(leafsize=1, compact_nodes=False, balanced_tree=False)
+    ra = np.linspace(0, 0.001, 12)
+    baseline = SkyPositionTree(ra, np.zeros(12), tree_config=main)
+    tuned = SkyPositionTree(ra, np.zeros(12), tree_config=main, chunk_tree_config=chunk)
+
+    def unexpected_tree(*args, **kwargs):
+        raise AssertionError(
+            "single-chunk, self and k-NN queries must reuse main trees"
+        )
+
+    monkeypatch.setattr(kernel_module, "cKDTree", unexpected_tree)
+    for left, right in zip(
+        tuned.all_pairs(baseline, 0.2), baseline.all_pairs(baseline, 0.2), strict=True
+    ):
+        np.testing.assert_array_equal(left, right)
+    for left, right in zip(
+        tuned.self_pairs(0.2), baseline.self_pairs(0.2), strict=True
+    ):
+        np.testing.assert_array_equal(left, right)
+    for left, right in zip(
+        tuned.all_pairs(baseline, 0.2, k=2),
+        baseline.all_pairs(baseline, 0.2, k=2),
+        strict=True,
+    ):
+        np.testing.assert_array_equal(left, right)
+
+
+@pytest.mark.parametrize(
+    "override",
+    [None, KDTreeConfig(leafsize=2, compact_nodes=False, balanced_tree=False)],
+)
+def test_chunk_config_inheritance_and_saved_state(tmp_path, monkeypatch, override):
+    main = KDTreeConfig(leafsize=4, compact_nodes=True, balanced_tree=False)
+    tree = SkyPositionTree(
+        np.linspace(0, 0.001, 12),
+        np.zeros(12),
+        tree_config=main,
+        chunk_tree_config=override,
+    )
+    effective = main if override is None else override
+    assert tree.chunk_tree_config == effective
+    path = tmp_path / "tree.pkl"
+    tree.save(path)
+    restored = SkyPositionTree.load(path)
+    assert restored.tree_config == main
+    assert restored.chunk_tree_config == effective
+    original = kernel_module.cKDTree
+    built = []
+
+    def make_tree(xyz, **kwargs):
+        built.append(kwargs)
+        return original(xyz, **kwargs)
+
+    monkeypatch.setattr(kernel_module, "cKDTree", make_tree)
+    assert len(list(restored.all_pairs_chunks(restored, 0.2, chunk_rows=3))) == 4
+    assert built and all(kwargs == asdict(effective) for kwargs in built)
+    old = SkyPositionTree.__new__(SkyPositionTree)
+    old.__setstate__({"tree": tree.tree, "tree_config": main})
+    assert old.chunk_tree_config == main
+
+
+def test_chunk_config_rejects_untyped_mapping():
+    with pytest.raises(TypeError, match="KDTreeConfig"):
+        SkyPositionTree([], [], chunk_tree_config={"leafsize": 8})

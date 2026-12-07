@@ -95,6 +95,7 @@ def build_region(
     *,
     workers: int = 1,
     tree_config: KDTreeConfig | None = None,
+    chunk_tree_config: KDTreeConfig | None = None,
 ) -> tuple[CandidateEdges, Handover]:
     """Find a region's pairs; return its finished segment and its handover.
 
@@ -113,7 +114,11 @@ def build_region(
     n_nodes = sum(sizes.values())
     trees = {
         name: SkyPositionTree(
-            loaded[name].ra, loaded[name].dec, name=name, tree_config=tree_config
+            loaded[name].ra,
+            loaded[name].dec,
+            name=name,
+            tree_config=tree_config,
+            chunk_tree_config=chunk_tree_config,
         )
         for name in names
     }

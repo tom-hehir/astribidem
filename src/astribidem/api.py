@@ -99,6 +99,7 @@ def crossmatch(
     mode: CrossmatchModeConfig,
     workers: int = 1,
     tree_config: KDTreeConfig | None = None,
+    chunk_tree_config: KDTreeConfig | None = None,
     radius_arcsec_overrides: Mapping[tuple[str, str] | frozenset[str], float]
     | None = None,
 ) -> pa.Table:
@@ -110,7 +111,9 @@ def crossmatch(
     read and nothing is saved.
     """
     pairs = None if mode.surveys is None else combinations(mode.surveys, 2)
-    trees = sky_position_trees(coordinates, tree_config=tree_config)
+    trees = sky_position_trees(
+        coordinates, tree_config=tree_config, chunk_tree_config=chunk_tree_config
+    )
     del coordinates
     edges = build_edges_from_trees(
         trees,

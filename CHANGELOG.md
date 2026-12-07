@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Optional `chunk_tree_config` independently tunes temporary source-chunk
+  trees. By default these inherit the main tree settings; single-chunk
+  queries continue to reuse the main tree.
+
 - `KDTreeConfig` exposes SciPy leaf size, node compaction and balancing with
   unchanged defaults. Construction settings reach in-memory, streamed and
   banded builds and survive saved-tree round trips.
