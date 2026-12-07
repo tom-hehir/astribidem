@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `KDTreeConfig` exposes SciPy leaf size, node compaction and balancing with
+  unchanged defaults. Construction settings reach in-memory, streamed and
+  banded builds and survive saved-tree round trips.
+
 ## 0.0.0a4 — 2026-11-30
 
 - Python 3.11 and 3.12 are no longer supported; astribidem requires Python

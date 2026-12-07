@@ -18,6 +18,7 @@ from astribidem.index_table import (
     row_column,
 )
 from astribidem.modes import CrossmatchModeConfig, mode_to_mapping
+from astribidem.sky_position_tree import KDTreeConfig
 from astribidem.uids import as_arrow
 
 
@@ -97,6 +98,7 @@ def crossmatch(
     dedupe_radius_arcsec_overrides: Mapping[str, float] | None = None,
     mode: CrossmatchModeConfig,
     workers: int = 1,
+    tree_config: KDTreeConfig | None = None,
     radius_arcsec_overrides: Mapping[tuple[str, str] | frozenset[str], float]
     | None = None,
 ) -> pa.Table:
@@ -108,7 +110,7 @@ def crossmatch(
     read and nothing is saved.
     """
     pairs = None if mode.surveys is None else combinations(mode.surveys, 2)
-    trees = sky_position_trees(coordinates)
+    trees = sky_position_trees(coordinates, tree_config=tree_config)
     del coordinates
     edges = build_edges_from_trees(
         trees,
