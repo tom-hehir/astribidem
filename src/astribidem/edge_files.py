@@ -315,6 +315,7 @@ def build_edges_to_directory(
     pairs: Iterable[tuple[str, str]] | None = None,
     workers: int = 1,
     tree_config: KDTreeConfig | None = None,
+    chunk_tree_config: KDTreeConfig | None = None,
     chunk_rows: int | None = None,
 ) -> None:
     """Build candidate edges, writing each chunk of pairs to disk as it is found.
@@ -327,7 +328,9 @@ def build_edges_to_directory(
     memory throughout; to build or load the trees yourself and hold fewer at
     once, use ``build_edges_from_trees_to_directory``.
     """
-    trees = sky_position_trees(coordinates, tree_config=tree_config)
+    trees = sky_position_trees(
+        coordinates, tree_config=tree_config, chunk_tree_config=chunk_tree_config
+    )
     del coordinates
     build_edges_from_trees_to_directory(
         trees,

@@ -59,6 +59,7 @@ def match_hub_and_spoke(
     dedupe_radius_arcsec_overrides: Mapping[str, float] | None = None,
     workers: int = 1,
     tree_config: KDTreeConfig | None = None,
+    chunk_tree_config: KDTreeConfig | None = None,
 ) -> pa.Table:
     """Match every catalogue in ``links`` to one anchor, by UID or by position.
 
@@ -116,12 +117,17 @@ def match_hub_and_spoke(
     )
     workers = resolve_workers(workers)
     tree_config = resolve_tree_config(tree_config)
+    if chunk_tree_config is not None:
+        chunk_tree_config = resolve_tree_config(chunk_tree_config)
 
     # The full anchor is prepared once for this invocation. Every spatial
     # spoke reuses its tree and dedupe verdict, including after an empty link.
     if spatial:
         hub_tree = SkyPositionTree(
-            *coordinates[anchor], name=anchor, tree_config=tree_config
+            *coordinates[anchor],
+            name=anchor,
+            tree_config=tree_config,
+            chunk_tree_config=chunk_tree_config,
         )
         hub_outcome, hub_active = dedupe_survey(anchor, radii[anchor], hub_tree)
         n_anchor = len(hub_tree)
@@ -144,7 +150,10 @@ def match_hub_and_spoke(
             }
         else:
             spoke_tree = SkyPositionTree(
-                *coordinates[name], name=name, tree_config=tree_config
+                *coordinates[name],
+                name=name,
+                tree_config=tree_config,
+                chunk_tree_config=chunk_tree_config,
             )
             spoke_outcome, spoke_active = dedupe_survey(name, radii[name], spoke_tree)
             edge = build_pair_edges(

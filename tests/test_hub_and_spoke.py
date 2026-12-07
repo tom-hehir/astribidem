@@ -392,11 +392,17 @@ def test_hub_tree_and_dedupe_are_reused_and_spokes_released(
     trees, dedupes = {}, []
     original_tree, original_dedupe = module.SkyPositionTree, module.dedupe_survey
 
-    def prepare(ra, dec, *, name, tree_config=None):
+    def prepare(ra, dec, *, name, tree_config=None, chunk_tree_config=None):
         if name != "a":
             assert trees["a"]() is not None
             assert all(ref() is None for n, ref in trees.items() if n != "a")
-        tree = original_tree(ra, dec, name=name, tree_config=tree_config)
+        tree = original_tree(
+            ra,
+            dec,
+            name=name,
+            tree_config=tree_config,
+            chunk_tree_config=chunk_tree_config,
+        )
         assert name not in trees
         trees[name] = weakref.ref(tree)
         return tree
@@ -444,7 +450,7 @@ def test_mixed_calls_prepare_fresh_trees(monkeypatch):
     original = module.SkyPositionTree
     prepared = []
 
-    def prepare(ra, dec, *, name, tree_config=None):
+    def prepare(ra, dec, *, name, tree_config=None, chunk_tree_config=None):
         prepared.append(name)
         return original(ra, dec, name=name, tree_config=tree_config)
 

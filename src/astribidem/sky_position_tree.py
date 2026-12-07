@@ -208,7 +208,8 @@ class SkyPositionTree:
     """One survey's sky positions: unit vectors plus their KD-tree.
 
     Build one from RA/Dec in degrees, or restore a saved one with ``load``,
-    which is much faster than building it again.
+    which is much faster than building it again. ``chunk_tree_config`` tunes
+    temporary source trees only; ``None`` inherits ``tree_config``.
     """
 
     def __init__(
@@ -218,8 +219,14 @@ class SkyPositionTree:
         *,
         name: str | None = None,
         tree_config: KDTreeConfig | None = None,
+        chunk_tree_config: KDTreeConfig | None = None,
     ) -> None:
         self.tree_config = resolve_tree_config(tree_config)
+        self.chunk_tree_config = (
+            self.tree_config
+            if chunk_tree_config is None
+            else resolve_tree_config(chunk_tree_config)
+        )
         ra_shape, dec_shape = np.shape(ra), np.shape(dec)
         if len(ra_shape) != 1 or len(dec_shape) != 1 or ra_shape != dec_shape:
             where = f"survey {name!r}: " if name is not None else ""
@@ -227,12 +234,15 @@ class SkyPositionTree:
         self.xyz = radec_to_xyz(ra, dec, name=name)
         self.tree = self._make_tree(self.xyz)
 
-    def _make_tree(self, xyz: np.ndarray) -> cKDTree:
+    def _make_tree(
+        self, xyz: np.ndarray, *, tree_config: KDTreeConfig | None = None
+    ) -> cKDTree:
+        config = self.tree_config if tree_config is None else tree_config
         return cKDTree(
             xyz,
-            leafsize=self.tree_config.leafsize,
-            compact_nodes=self.tree_config.compact_nodes,
-            balanced_tree=self.tree_config.balanced_tree,
+            leafsize=config.leafsize,
+            compact_nodes=config.compact_nodes,
+            balanced_tree=config.balanced_tree,
         )
 
     def __len__(self) -> int:
@@ -241,12 +251,22 @@ class SkyPositionTree:
     # Pickle the cKDTree and construction settings. Restoring ``xyz`` from
     # the tree keeps one shared coordinate buffer, as after construction.
     def __getstate__(self) -> dict:
-        return {"tree": self.tree, "tree_config": self.tree_config}
+        return {
+            "tree": self.tree,
+            "tree_config": self.tree_config,
+            "chunk_tree_config": self.chunk_tree_config,
+        }
 
     def __setstate__(self, state: dict) -> None:
         self.tree = state["tree"]
         self.xyz = self.tree.data
         self.tree_config = resolve_tree_config(state.get("tree_config"))
+        chunk_config = state.get("chunk_tree_config")
+        self.chunk_tree_config = (
+            self.tree_config
+            if chunk_config is None
+            else resolve_tree_config(chunk_config)
+        )
 
     def save(self, path: str | Path) -> None:
         """Write the tree to ``path``, for ``load`` to restore without rebuilding.
@@ -374,7 +394,9 @@ class SkyPositionTree:
             if lo == 0 and hi == len(self.xyz):
                 sub_tree = self.tree  # single chunk: reuse the built tree
             else:
-                sub_tree = self._make_tree(self.xyz[lo:hi])
+                sub_tree = self._make_tree(
+                    self.xyz[lo:hi], tree_config=self.chunk_tree_config
+                )
             m = sub_tree.sparse_distance_matrix(
                 other.tree, max_distance=chord, output_type="ndarray"
             )
