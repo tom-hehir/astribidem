@@ -1,0 +1,181 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "python": "3.12.12",
+  "numpy": "2.5.3",
+  "scipy": "1.18.1",
+  "esutil": "0.6.17",
+  "pynanoflann": "0.10.0",
+  "settings": {
+    "rows": 20000,
+    "repeats": 3,
+    "shapes": [
+      "full_sky",
+      "patch",
+      "clusters"
+    ],
+    "backends": [
+      "scipy",
+      "scipy-w4",
+      "scipy-w4-loose-chunks",
+      "scipy-loose",
+      "nano-b1-q1",
+      "nano-b4-q1",
+      "nano-b4-q4",
+      "nano-flat-b1-q1",
+      "nano-flat-b4-q1",
+      "nano-flat-b4-q4",
+      "htm10",
+      "htm14"
+    ],
+    "dedupe": 0.2,
+    "check_only": true,
+    "output": "notes/experiments/spatial-backends-correctness.json"
+  },
+  "backend_configs": {
+    "scipy": {
+      "kind": "scipy"
+    },
+    "scipy-w4": {
+      "kind": "scipy",
+      "workers": 4
+    },
+    "scipy-w4-loose-chunks": {
+      "kind": "scipy",
+      "workers": 4,
+      "loose_chunks": true
+    },
+    "scipy-loose": {
+      "kind": "scipy",
+      "compact_nodes": false,
+      "balanced_tree": false
+    },
+    "nano-b1-q1": {
+      "kind": "nano",
+      "build_threads": 1,
+      "query_threads": 1
+    },
+    "nano-b4-q1": {
+      "kind": "nano",
+      "build_threads": 4,
+      "query_threads": 1
+    },
+    "nano-b4-q4": {
+      "kind": "nano",
+      "build_threads": 4,
+      "query_threads": 4
+    },
+    "nano-flat-b1-q1": {
+      "kind": "nano",
+      "build_threads": 1,
+      "query_threads": 1,
+      "flat": true
+    },
+    "nano-flat-b4-q1": {
+      "kind": "nano",
+      "build_threads": 4,
+      "query_threads": 1,
+      "flat": true
+    },
+    "nano-flat-b4-q4": {
+      "kind": "nano",
+      "build_threads": 4,
+      "query_threads": 4,
+      "flat": true
+    },
+    "htm10": {
+      "kind": "htm",
+      "depth": 10
+    },
+    "htm14": {
+      "kind": "htm",
+      "depth": 14
+    }
+  },
+  "correctness": {
+    "scipy": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": [
+        {
+          "case": "cutoff",
+          "radius": 0.01,
+          "pairs": 1
+        }
+      ]
+    },
+    "scipy-w4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": [
+        {
+          "case": "cutoff",
+          "radius": 0.01,
+          "pairs": 1
+        }
+      ]
+    },
+    "scipy-w4-loose-chunks": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": [
+        {
+          "case": "cutoff",
+          "radius": 0.01,
+          "pairs": 1
+        }
+      ]
+    },
+    "scipy-loose": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": [
+        {
+          "case": "cutoff",
+          "radius": 0.01,
+          "pairs": 1
+        }
+      ]
+    },
+    "nano-b1-q1": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "nano-b4-q1": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "nano-b4-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "nano-flat-b1-q1": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "nano-flat-b4-q1": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "nano-flat-b4-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "htm10": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "htm14": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    }
+  },
+  "trials": []
+}

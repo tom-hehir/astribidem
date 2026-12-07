@@ -1,0 +1,102 @@
+{
+  "sweep": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.12",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "settings": {
+      "rows": 200000,
+      "repeats": 3,
+      "leafsizes": [
+        4,
+        8,
+        16,
+        32,
+        64
+      ],
+      "shapes": [
+        "full_sky",
+        "patch",
+        "thin_band",
+        "clusters"
+      ],
+      "radius": 1.0,
+      "dedupe": 0.2,
+      "workers": 1,
+      "chunk_rows": null,
+      "output": "/private/tmp/astribidem-tree-sweep.json"
+    }
+  },
+  "api-no-dedupe": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.12",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "settings": {
+      "rows": 500000,
+      "repeats": 3,
+      "leafsizes": [
+        16
+      ],
+      "shapes": [
+        "full_sky",
+        "patch",
+        "thin_band",
+        "clusters"
+      ],
+      "radius": 1.0,
+      "dedupe": 0.0,
+      "workers": 1,
+      "chunk_rows": null,
+      "api": true,
+      "output": "/private/tmp/astribidem-tree-api-no-dedupe.json"
+    }
+  },
+  "api-dedupe": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.12",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "settings": {
+      "rows": 500000,
+      "repeats": 3,
+      "leafsizes": [
+        16
+      ],
+      "shapes": [
+        "full_sky",
+        "patch",
+        "thin_band",
+        "clusters"
+      ],
+      "radius": 1.0,
+      "dedupe": 0.2,
+      "workers": 1,
+      "chunk_rows": null,
+      "api": true,
+      "output": "/private/tmp/astribidem-tree-api-dedupe.json"
+    }
+  },
+  "thin-band": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.12",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "settings": {
+      "rows": 500000,
+      "repeats": 3,
+      "leafsizes": [
+        16
+      ],
+      "shapes": [
+        "thin_band"
+      ],
+      "radius": 1.0,
+      "dedupe": 0.2,
+      "workers": 1,
+      "chunk_rows": null,
+      "api": false,
+      "output": "/private/tmp/astribidem-tree-thin-band.json"
+    }
+  }
+}

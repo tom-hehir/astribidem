@@ -1,0 +1,179 @@
+{
+  "date": "2026-12-07",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "versions": {
+    "s2": "0.14.0",
+    "abseil": "20250814.1",
+    "hpgeom": "1.7.1",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "pynanoflann": "0.10.0",
+    "pybind11": "3.1.0",
+    "python": "3.12.12"
+  },
+  "configs": {
+    "scipy": {
+      "kind": "scipy"
+    },
+    "scipy-w4-loose-chunks": {
+      "kind": "scipy",
+      "workers": 4,
+      "loose_chunks": true
+    },
+    "nano-flat-b4-q4": {
+      "kind": "nano",
+      "build_threads": 4,
+      "query_threads": 4,
+      "flat": true
+    },
+    "s2-q1": {
+      "kind": "s2",
+      "query_threads": 1
+    },
+    "s2-q4": {
+      "kind": "s2",
+      "query_threads": 4
+    },
+    "ball-haversine": {
+      "kind": "ball",
+      "query_threads": 1,
+      "leafsize": 40
+    },
+    "hp-ring4096-q1": {
+      "kind": "hp",
+      "query_threads": 1,
+      "nside": 4096,
+      "grouped": false,
+      "nest": false
+    },
+    "hp-ring4096-q4": {
+      "kind": "hp",
+      "query_threads": 4,
+      "nside": 4096,
+      "grouped": false,
+      "nest": false
+    },
+    "hp-ring4096-cell-q4": {
+      "kind": "hp",
+      "query_threads": 4,
+      "nside": 4096,
+      "grouped": true,
+      "nest": false
+    },
+    "hp-ring16384-q4": {
+      "kind": "hp",
+      "query_threads": 4,
+      "nside": 16384,
+      "grouped": false,
+      "nest": false
+    }
+  },
+  "correctness": {
+    "scipy": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": [
+        {
+          "case": "cutoff",
+          "radius": 0.01,
+          "pairs": 1
+        }
+      ]
+    },
+    "scipy-w4-loose-chunks": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": [
+        {
+          "case": "cutoff",
+          "radius": 0.01,
+          "pairs": 1
+        }
+      ]
+    },
+    "nano-flat-b4-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "s2-q1": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "s2-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "ball-haversine": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring4096-q1": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring4096-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring4096-cell-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring16384-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    }
+  },
+  "results": [
+    {
+      "prepare_s": 0.03265966707840562,
+      "search_and_dedupe_s": 0.07657862501218915,
+      "total_s": 0.10923829209059477,
+      "pairs": 79288,
+      "index_hash": "bc371a4b5068f37df6be0ea405b41bfc85823b58b9182c5825ec881027c871d9",
+      "backend": "nano-flat-b4-q4",
+      "shape": "full_sky",
+      "repeat": 0,
+      "rows_a": 100000,
+      "rows_b": 100000
+    },
+    {
+      "prepare_s": 0.03825420793145895,
+      "search_and_dedupe_s": 47.81985783390701,
+      "total_s": 47.85811204183847,
+      "pairs": 79288,
+      "index_hash": "bc371a4b5068f37df6be0ea405b41bfc85823b58b9182c5825ec881027c871d9",
+      "backend": "hp-ring16384-q4",
+      "shape": "full_sky",
+      "repeat": 0,
+      "rows_a": 100000,
+      "rows_b": 100000
+    },
+    {
+      "prepare_s": 0.05421895766630769,
+      "search_and_dedupe_s": 0.15590874990448356,
+      "total_s": 0.21012770757079124,
+      "pairs": 79288,
+      "index_hash": "bc371a4b5068f37df6be0ea405b41bfc85823b58b9182c5825ec881027c871d9",
+      "backend": "s2-q1",
+      "shape": "full_sky",
+      "repeat": 0,
+      "rows_a": 100000,
+      "rows_b": 100000
+    }
+  ],
+  "radius_arcsec": 1.0,
+  "dedupe_radius_arcsec": 0.2,
+  "repeats": 3,
+  "status": "interrupted",
+  "reason": "RING fact=4 cone refinement took 47.858 seconds for a 100k-row full-sky edge build; stopped further repetitions to investigate the conservative fact=1 path."
+}

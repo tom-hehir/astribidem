@@ -1,0 +1,15 @@
+{
+  "pynanoflann": {
+    "version": "0.10.0",
+    "url": "https://files.pythonhosted.org/packages/83/eb/78928f4333d4a31a233ee02f800455172e57586af75f4a010fe2fdf4d213/pynanoflann-0.10.0.tar.gz",
+    "sdist_sha256": "72b64a3da0758f37e95969c283615c75c6d1df5f3d6a87ddba33ea2db0afeeed",
+    "patch_sha256": "a94eb0531e1f77a5ba59dad84f0cc0614768857a3b3f7d1621d786e5745f996f"
+  },
+  "esutil": {
+    "version": "0.6.17",
+    "url": "https://files.pythonhosted.org/packages/9f/18/eec85c4ee9b22414110fbf83693b1addc8a39372cd476549abbbe49630d9/esutil-0.6.17.tar.gz",
+    "sdist_sha256": "2f4a18dfaba83d7830050f8ce3af2e6597df887b95fc8cb8d69cd6cf214c5f4a"
+  },
+  "compiler": "Apple clang version 21.0.0 (clang-2100.4.1.1)\nTarget: arm64-apple-darwin27.2.0\nThread model: posix\nInstalledDir: /Library/Developer/CommandLineTools/usr/bin",
+  "build_options": "C++14, CMake Release -O3; no fast-math option added"
+}

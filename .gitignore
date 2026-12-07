@@ -10,3 +10,4 @@ dist/
 coverage.xml
 htmlcov/
 .ci-venv/
+.cache/spatial-search/

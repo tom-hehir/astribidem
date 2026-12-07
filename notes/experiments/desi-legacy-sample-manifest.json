@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-07",
+  "endpoint": "https://datalab.noirlab.edu/tap/sync",
+  "center_deg": [
+    180,
+    0
+  ],
+  "cap_bytes": 25000000,
+  "tables": [
+    {
+      "key": "a",
+      "table": "desi_dr1.zpix",
+      "columns": [
+        "mean_fiber_ra",
+        "mean_fiber_dec"
+      ],
+      "cone_radius_deg": 1.0,
+      "count_sql": "SELECT count(*) AS n FROM desi_dr1.zpix WHERE 't'=q3c_radial_query(mean_fiber_ra,mean_fiber_dec,180.0,0.0,1.000)",
+      "sql": "SELECT mean_fiber_ra AS ra,mean_fiber_dec AS dec FROM desi_dr1.zpix WHERE 't'=q3c_radial_query(mean_fiber_ra,mean_fiber_dec,180.0,0.0,1.000)",
+      "rows": 41186,
+      "downloaded_bytes": 1541487,
+      "csv_sha256": "d8f1f8a55a12bab04ca828fe094044010b3633a7cef779d7c39d5c0fbde85eb6"
+    },
+    {
+      "key": "b",
+      "table": "ls_dr9.tractor",
+      "columns": [
+        "ra",
+        "dec"
+      ],
+      "cone_radius_deg": 1.001,
+      "count_sql": "SELECT count(*) AS n FROM ls_dr9.tractor WHERE 't'=q3c_radial_query(ra,dec,180.0,0.0,1.001)",
+      "sql": "SELECT ra AS ra,dec AS dec FROM ls_dr9.tractor WHERE 't'=q3c_radial_query(ra,dec,180.0,0.0,1.001)",
+      "rows": 276223,
+      "downloaded_bytes": 10519255,
+      "csv_sha256": "4a479c67fabd511b433587278af79aa2f9dd2c02460830b245221da49d295967"
+    }
+  ],
+  "total_downloaded_bytes": 12060742,
+  "stored_bytes": 4351988,
+  "coordinates_sha256": "ede64ec36e54bd85bbfc0cb687db170646d79975ad40c6d44cdd7aeeb74eb960"
+}
