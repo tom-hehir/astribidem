@@ -392,11 +392,11 @@ def test_hub_kernel_and_dedupe_are_reused_and_spokes_released(
     kernels, dedupes = {}, []
     original_kernel, original_dedupe = module.CatalogKernel, module.dedupe_survey
 
-    def prepare(ra, dec, *, name):
+    def prepare(ra, dec, *, name, tree_config=None):
         if name != "a":
             assert kernels["a"]() is not None
             assert all(ref() is None for n, ref in kernels.items() if n != "a")
-        kernel = original_kernel(ra, dec, name=name)
+        kernel = original_kernel(ra, dec, name=name, tree_config=tree_config)
         assert name not in kernels
         kernels[name] = weakref.ref(kernel)
         return kernel
@@ -444,9 +444,9 @@ def test_mixed_calls_prepare_fresh_kernels(monkeypatch):
     original = module.CatalogKernel
     prepared = []
 
-    def prepare(ra, dec, *, name):
+    def prepare(ra, dec, *, name, tree_config=None):
         prepared.append(name)
-        return original(ra, dec, name=name)
+        return original(ra, dec, name=name, tree_config=tree_config)
 
     monkeypatch.setattr(module, "CatalogKernel", prepare)
     for offset, expected in ((0.1, 1), (10, 0)):

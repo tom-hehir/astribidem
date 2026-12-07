@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- `KDTreeConfig` exposes `leafsize`, `compact_nodes` and `balanced_tree`
+  through spatial matching and edge-building entry points, including streamed
+  and banded builds. Defaults preserve existing behaviour (`16`, `True`,
+  `True`); band workers read the configuration from their saved build plan.
 - `resolve_to_file` reads DuckDB's sorted rows through `connection.sql`, so
   DuckDB 2.0 no longer warns that it copies them.
 - `SpatialLink.policy` and `DegenerateCrossmatchConfig.policy` are typed as a

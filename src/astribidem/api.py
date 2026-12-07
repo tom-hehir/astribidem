@@ -17,7 +17,7 @@ from astribidem.index_table import (
     encode_metadata,
     row_column,
 )
-from astribidem.kernel import resolve_workers
+from astribidem.kernel import KDTreeConfig, resolve_workers
 from astribidem.modes import CrossmatchModeConfig, mode_to_mapping
 from astribidem.uids import as_arrow
 
@@ -99,6 +99,7 @@ def crossmatch(
     dedupe_radius_arcsec_overrides: Mapping[str, float] | None = None,
     mode: CrossmatchModeConfig,
     workers: int = 1,
+    tree_config: KDTreeConfig | None = None,
     radius_arcsec_overrides: Mapping[tuple[str, str] | frozenset[str], float]
     | None = None,
 ) -> pa.Table:
@@ -116,6 +117,7 @@ def crossmatch(
         radius_arcsec=radius_arcsec,
         dedupe_radius_arcsec=dedupe_radius_arcsec,
         dedupe_radius_arcsec_overrides=dedupe_radius_arcsec_overrides,
+        tree_config=tree_config,
         radius_arcsec_overrides=radius_arcsec_overrides,
         pairs=None if mode.requires_all_surveys() else _required_pairs(mode, names),
     )

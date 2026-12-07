@@ -22,7 +22,13 @@ from astribidem.index_table import (
     encode_metadata,
     row_column,
 )
-from astribidem.kernel import CatalogKernel, check_match_radius, resolve_workers
+from astribidem.kernel import (
+    CatalogKernel,
+    KDTreeConfig,
+    check_match_radius,
+    resolve_tree_config,
+    resolve_workers,
+)
 from astribidem.modes import DegenerateCrossmatchConfig, SubsetJoinPolicy
 from astribidem.uids import match_uids
 
@@ -52,6 +58,7 @@ def match_hub_and_spoke(
     dedupe_radius_arcsec: float,
     dedupe_radius_arcsec_overrides: Mapping[str, float] | None = None,
     workers: int = 1,
+    tree_config: KDTreeConfig | None = None,
 ) -> pa.Table:
     """Match every catalogue in ``links`` to one anchor, by UID or by position.
 
@@ -62,6 +69,7 @@ def match_hub_and_spoke(
     ``match_uids``. The scalar ``dedupe_radius_arcsec`` applies to the anchor
     and its spatial counterparts; ``dedupe_radius_arcsec_overrides`` names
     exceptions among them. Zero disables spatial dedupe.
+    ``tree_config`` controls construction for the hub and every spatial spoke.
 
     Every link uses its complete inputs, even when another link has no
     matches, so spatial ambiguity and dedupe decisions do not depend on the
@@ -107,11 +115,14 @@ def match_hub_and_spoke(
         spatial_names, dedupe_radius_arcsec, dedupe_radius_arcsec_overrides
     )
     workers = resolve_workers(workers)
+    tree_config = resolve_tree_config(tree_config)
 
     # The full anchor is prepared once for this invocation. Every spatial
     # spoke reuses its tree and dedupe verdict, including after an empty link.
     if spatial:
-        hub_kernel = CatalogKernel(*coordinates[anchor], name=anchor)
+        hub_kernel = CatalogKernel(
+            *coordinates[anchor], name=anchor, tree_config=tree_config
+        )
         hub_outcome, hub_active = dedupe_survey(anchor, radii[anchor], hub_kernel)
         n_anchor = len(hub_kernel)
     else:
@@ -132,7 +143,9 @@ def match_hub_and_spoke(
                 ),
             }
         else:
-            spoke_kernel = CatalogKernel(*coordinates[name], name=name)
+            spoke_kernel = CatalogKernel(
+                *coordinates[name], name=name, tree_config=tree_config
+            )
             spoke_outcome, spoke_active = dedupe_survey(name, radii[name], spoke_kernel)
             edge = build_pair_edges(
                 anchor,

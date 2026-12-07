@@ -22,6 +22,7 @@ Names explicitly exported from `astribidem` are the supported alpha interface.
 | Build and resolve catalogues larger than memory | `write_band_layout`, `as_chunks`, `build_edges_by_band`, `resolve_to_file` |
 | Coordinate separate workers | `prepare_band_build`, `build_band`, `sweep_boundaries`, `read_segment`, `segment_names` |
 | Query the geometric kernel | `CatalogKernel` |
+| Tune spatial tree construction | `KDTreeConfig` |
 | Inspect the installed release | `__version__` |
 
 The worker/segment and kernel interfaces are advanced and may evolve during
@@ -60,6 +61,137 @@ The in-memory entry points drop their input references after preparation;
 arrays still referenced by the caller remain allocated. Kernels retain XYZ
 and the tree, whose coordinate buffer shares the XYZ allocation. Resolution
 uses row indices and separations and retains no coordinates or trees.
+
+## Tree construction settings
+
+Pass `tree_config=KDTreeConfig(...)` to tune SciPy tree construction. Omitting
+it preserves the existing defaults:
+
+```python
+from astribidem import KDTreeConfig, build_edges
+
+edges = build_edges(
+    coordinates,
+    radius_arcsec=1.0,
+    dedupe_radius_arcsec=0.1,
+    tree_config=KDTreeConfig(
+        leafsize=16,
+        compact_nodes=True,
+        balanced_tree=True,
+    ),
+)
+```
+
+| Setting | Default | Effect |
+| --- | --- | --- |
+| `leafsize` | `16` | Positive integer threshold for brute-force leaf searches. Larger leaves can reduce tree overhead but require more point comparisons. |
+| `compact_nodes` | `True` | Tightens node bounds to the data, spending construction time to improve pruning. |
+| `balanced_tree` | `True` | Uses median splits instead of midpoint splits, spending construction time to balance the tree. |
+
+Measure construction and all subsequent searches together. Disabling either
+switch may reduce build time while increasing query time; no combination is
+universally fastest. These options preserve exact matching and association
+semantics. They do not enable parallel construction; `workers` retains its
+existing query-execution meaning.
+
+### Choosing settings for your workload
+
+The defaults are a conservative starting point, not a claim that SciPy's
+general-purpose choices minimise the time for our catalogue joins. For an
+in-memory match of two catalogues, both trees are constructed for one cross
+join, plus a self-search per catalogue if deduplication is enabled. This
+gives construction cost more weight than repeated queries on a fixed index.
+
+| Workload | Configurations to compare first |
+| --- | --- |
+| One join of broadly distributed sky positions | Start with `leafsize=16`; compare the defaults with `compact_nodes=False, balanced_tree=False`. Faster construction can outweigh less efficient queries. |
+| One join over a sky patch or clustered fields | Compare the defaults with `compact_nodes=True, balanced_tree=False`. Compaction can help adapt splits to the occupied region while avoiding median-selection cost. |
+| Thin strips, narrow bands or other unusual geometry | Compare all four combinations of the two switches. Their interaction can cause large regressions; even a winner at a smaller sample size may lose at the intended size. |
+| Several joins sharing each tree, or repeated kernel queries | Include `compact_nodes=True, balanced_tree=True`: its extra construction work has more opportunities to pay back. Measure all queries, not one isolated lookup. |
+| Streamed or threaded joins that build temporary chunk trees | Measure the actual `workers` and chunk size, including temporary construction. A configuration selected for one unchunked join may not transfer. |
+| Large leaves suggested by build time or node-memory pressure | Try `leafsize=32` alongside `8` and `16`, and `64` only if useful. Lower tree overhead can be outweighed by more brute-force leaf-pair comparisons. |
+
+For example, a candidate for a single sky-patch join is:
+
+```python
+tree_config = KDTreeConfig(
+    leafsize=16, compact_nodes=True, balanced_tree=False
+)
+```
+
+These are settings to benchmark, not automatic prescriptions. Start with
+`leafsize=16` and vary the two switches; then compare `8`, `16` and `32` for
+the promising combinations. Test representative footprint, density, row
+ordering, radius, catalogue-size ratio and dedupe settings. A random small
+subsample reduces density and changes the tree, so it can mis-rank settings.
+Use the intended per-tree size when practical. Compare repeated whole
+`build_edges` calls in varied order, including construction, output sorting
+and deduplication; also check identical pairs and distances.
+
+Our [synthetic evaluation](../notes/scipy-tree-tuning.md) supports retaining
+`16, True, True` as the general default while documenting alternatives for
+single two-catalogue joins. It includes a substantial regression from
+disabling balancing on one thin-strip workload. Results from these workloads
+and this machine are not production-catalogue performance guarantees.
+
+### Understanding leaf size
+
+`leafsize` controls when recursive subdivision stops and a leaf is searched
+by brute force. It changes performance and tree storage, not the matching
+radius, positional precision or completeness. It is a stopping threshold,
+not a requirement that every leaf contain exactly that many points;
+unsplittable coincident points can also produce larger leaves.
+
+**During construction**, larger leaves mean fewer splits, fewer allocated
+nodes and less partitioning/bounds work. For a roughly balanced tree, node
+count is of order `N / leafsize` and depth is of order
+`log2(N / leafsize)`. Quadrupling leaf size removes roughly two levels,
+not three quarters of the construction work: the upper levels still process
+the catalogue. Coordinate conversion and storage remain unchanged. A large
+reduction in node count therefore does not imply the same reduction in
+build time or total memory.
+
+**During search**, larger leaves reduce traversal overhead but leave more
+point comparisons after a region survives pruning. Our complete cross join
+compares pairs of trees. A surviving pair of leaves containing `a` and `b`
+points can require `a * b` distance tests, even if almost none are within
+the radius. This is particularly relevant to small-radius matching. The
+square applies to one leaf pair, not to the overall runtime: larger leaves
+also change how many leaf pairs are visited. Tiny leaves avoid some distance
+work but can lose more time traversing a much larger tree.
+
+In our 200k-row-per-catalogue full-sky experiment with both switches enabled,
+changing leaf size from 16 to 64 reduced preparation time by about 14%, but
+increased join time by about 98%; preparation plus join took about 48%
+longer. Preparation includes coordinate conversion, while join time includes
+pair sorting and separation conversion. Leaf size 8 gave slightly faster
+patch queries but essentially the same preparation-plus-join time as 16.
+See the [leaf-size measurements](../notes/scipy-tree-tuning.md#leaf-size-in-isolation)
+for timings and limitations.
+
+Leaf size is worth tuning, especially when current settings are poorly
+matched to the workload or when node memory is significant. However, this
+sweep found no convincing large gain from changing our default of 16 while
+holding the other switches fixed. Select it using construction plus the
+actual self-searches and cross joins. A build-only or query-only optimum
+need not minimise a complete match, and the optimum for nearest-neighbour
+queries need not suit complete radius joins.
+
+### Scope of the configuration
+
+The same optional argument is accepted by `crossmatch`, `build_edges`,
+`build_edges_to_directory`, `match_hub_and_spoke`, `CatalogKernel`,
+`build_edges_by_band` and `prepare_band_build`. It applies to every tree in
+that build, including deduplication and temporary query-chunk trees. A band
+plan saves the configuration so separately launched `build_band` workers
+use the same settings. The temporary plan is removed by the boundary sweep.
+Construction settings do not enter scientific result metadata.
+
+Coordinate copying remains disabled because kernels own their XYZ buffers.
+SciPy's `boxsize` describes Cartesian periodicity, not spherical geometry,
+so it is not exposed. Query approximation and alternative distance metrics
+would change our completeness or distance contract and are not construction
+tuning options.
 
 ## Rows and ordering
 

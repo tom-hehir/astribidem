@@ -37,7 +37,7 @@ from astribidem.edges import (
     prepare_edge_build,
 )
 from astribidem.index_table import pair_name
-from astribidem.kernel import resolve_workers
+from astribidem.kernel import KDTreeConfig, resolve_workers
 
 SINGLE_SEGMENT = "segment-0"
 _DROPPED = "dropped"
@@ -280,6 +280,7 @@ def build_edges_to_directory(
     | None = None,
     pairs: Iterable[tuple[str, str]] | None = None,
     workers: int = 1,
+    tree_config: KDTreeConfig | None = None,
     chunk_rows: int | None = None,
 ) -> None:
     """Build candidate edges, writing each chunk of pairs to disk as it is found.
@@ -297,6 +298,7 @@ def build_edges_to_directory(
         radius_arcsec=radius_arcsec,
         dedupe_radius_arcsec=dedupe_radius_arcsec,
         dedupe_radius_arcsec_overrides=dedupe_radius_arcsec_overrides,
+        tree_config=tree_config,
         radius_arcsec_overrides=radius_arcsec_overrides,
         pairs=pairs,
     )

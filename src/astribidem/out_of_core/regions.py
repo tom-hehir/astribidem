@@ -31,7 +31,7 @@ import numpy as np
 from astribidem.candidate_edges import CandidateEdges, DedupeOutcome, PairEdges
 from astribidem.edges import EdgeSettings, dedupe_from_pairs
 from astribidem.graph import connected_components, positions_in
-from astribidem.kernel import CatalogKernel, resolve_workers
+from astribidem.kernel import CatalogKernel, KDTreeConfig, resolve_workers
 
 MARGIN_BELOW = -1
 OWNED = 0
@@ -90,7 +90,11 @@ def _outcome_fields(settings: EdgeSettings, name: str) -> dict:
 
 
 def build_region(
-    settings: EdgeSettings, region: Mapping[str, RegionRows], *, workers: int = 1
+    settings: EdgeSettings,
+    region: Mapping[str, RegionRows],
+    *,
+    workers: int = 1,
+    tree_config: KDTreeConfig | None = None,
 ) -> tuple[CandidateEdges, Handover]:
     """Find a region's pairs; return its finished segment and its handover.
 
@@ -108,7 +112,9 @@ def build_region(
     )
     n_nodes = sum(sizes.values())
     kernels = {
-        name: CatalogKernel(loaded[name].ra, loaded[name].dec, name=name)
+        name: CatalogKernel(
+            loaded[name].ra, loaded[name].dec, name=name, tree_config=tree_config
+        )
         for name in names
     }
     owned = {name: np.asarray(loaded[name].side) == OWNED for name in names}

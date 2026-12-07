@@ -20,7 +20,7 @@ from astribidem.edge_files import (
 from astribidem.edges import build_edges
 from astribidem.hub_and_spoke import SpatialLink, UIDLink, match_hub_and_spoke
 from astribidem.index_table import index_summary
-from astribidem.kernel import CatalogKernel
+from astribidem.kernel import CatalogKernel, KDTreeConfig
 from astribidem.modes import (
     CrossmatchModeConfig,
     DegenerateCrossmatchConfig,
@@ -50,6 +50,7 @@ __all__ = [
     "DegenerateCrossmatchConfig",
     "EntitySelectionConfig",
     "EntitywiseCrossmatchConfig",
+    "KDTreeConfig",
     "PairEdges",
     "SpatialLink",
     "UIDLink",

@@ -22,7 +22,9 @@ from astribidem.graph import (
 from astribidem.index_table import check_survey_names
 from astribidem.kernel import (
     CatalogKernel,
+    KDTreeConfig,
     check_match_radius,
+    resolve_tree_config,
     resolve_workers,
 )
 
@@ -243,10 +245,12 @@ def prepare_edge_build(
     radius_arcsec_overrides: Mapping[tuple[str, str] | frozenset[str], float]
     | None = None,
     pairs: Iterable[tuple[str, str]] | None = None,
+    tree_config: KDTreeConfig | None = None,
 ) -> tuple[EdgeSettings, dict[str, CatalogKernel]]:
     """Prepare kernels once; retain no RA/Dec references in the returned state."""
+    tree_config = resolve_tree_config(tree_config)
     kernels = {
-        name: CatalogKernel(ra, dec, name=name)
+        name: CatalogKernel(ra, dec, name=name, tree_config=tree_config)
         for name, (ra, dec) in coordinates.items()
     }
     settings = edge_settings(
@@ -358,6 +362,7 @@ def build_edges(
     | None = None,
     pairs: Iterable[tuple[str, str]] | None = None,
     workers: int = 1,
+    tree_config: KDTreeConfig | None = None,
 ) -> CandidateEdges:
     """Dedupe every survey and find every in-radius pair between surveys.
 
@@ -371,6 +376,7 @@ def build_edges(
     exceptions. Unknown names and duplicate unordered pair overrides fail.
     ``pairs`` restricts the pairs built (default: all), for degenerate modes
     over those pairs. Coordinates must already be cleaned.
+    ``tree_config`` tunes construction for every survey and chunk tree.
     """
     workers = resolve_workers(workers)
     settings, kernels = prepare_edge_build(
@@ -380,6 +386,7 @@ def build_edges(
         dedupe_radius_arcsec_overrides=dedupe_radius_arcsec_overrides,
         radius_arcsec_overrides=radius_arcsec_overrides,
         pairs=pairs,
+        tree_config=tree_config,
     )
     del coordinates
     return build_prepared_edges(settings, kernels, workers=workers)
