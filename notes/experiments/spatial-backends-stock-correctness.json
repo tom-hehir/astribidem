@@ -1,0 +1,237 @@
+{
+  "pynanoflann": [
+    {
+      "radius_arcsec": 0.001,
+      "inside_found": false,
+      "squared_cutoff_relative_float32_error": -3.357558486793977e-08
+    },
+    {
+      "radius_arcsec": 0.01,
+      "inside_found": false,
+      "squared_cutoff_relative_float32_error": -4.483719728831659e-08
+    },
+    {
+      "radius_arcsec": 0.1,
+      "inside_found": false,
+      "squared_cutoff_relative_float32_error": -3.40260297715389e-08
+    },
+    {
+      "radius_arcsec": 1.0,
+      "inside_found": true,
+      "squared_cutoff_relative_float32_error": 2.132898857531984e-08
+    },
+    {
+      "radius_arcsec": 2.0,
+      "inside_found": true,
+      "squared_cutoff_relative_float32_error": 2.133486498578918e-08
+    },
+    {
+      "radius_arcsec": 3.0,
+      "inside_found": false,
+      "squared_cutoff_relative_float32_error": -2.7858078843756573e-08
+    },
+    {
+      "radius_arcsec": 10.0,
+      "inside_found": false,
+      "squared_cutoff_relative_float32_error": -4.342471271456816e-08
+    }
+  ],
+  "esutil_htm": [
+    {
+      "radius_arcsec": 0.001,
+      "actual_separation_arcsec": 0.0005,
+      "found": true,
+      "returned_arcsec": [
+        0.0
+      ]
+    },
+    {
+      "radius_arcsec": 0.001,
+      "actual_separation_arcsec": 0.000999999,
+      "found": true,
+      "returned_arcsec": [
+        0.0
+      ]
+    },
+    {
+      "radius_arcsec": 0.001,
+      "actual_separation_arcsec": 0.001000001,
+      "found": true,
+      "returned_arcsec": [
+        0.0
+      ]
+    },
+    {
+      "radius_arcsec": 0.001,
+      "actual_separation_arcsec": 0.0015,
+      "found": true,
+      "returned_arcsec": [
+        0.0
+      ]
+    },
+    {
+      "radius_arcsec": 0.01,
+      "actual_separation_arcsec": 0.005,
+      "found": true,
+      "returned_arcsec": [
+        0.005323605600495954
+      ]
+    },
+    {
+      "radius_arcsec": 0.01,
+      "actual_separation_arcsec": 0.00999999,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 0.01,
+      "actual_separation_arcsec": 0.01000001,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 0.01,
+      "actual_separation_arcsec": 0.015,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 0.1,
+      "actual_separation_arcsec": 0.05,
+      "found": true,
+      "returned_arcsec": [
+        0.05003434086122745
+      ]
+    },
+    {
+      "radius_arcsec": 0.1,
+      "actual_separation_arcsec": 0.0999999,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 0.1,
+      "actual_separation_arcsec": 0.1000001,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 0.1,
+      "actual_separation_arcsec": 0.15000000000000002,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 1.0,
+      "actual_separation_arcsec": 0.5,
+      "found": true,
+      "returned_arcsec": [
+        0.5000034372109807
+      ]
+    },
+    {
+      "radius_arcsec": 1.0,
+      "actual_separation_arcsec": 0.999999,
+      "found": true,
+      "returned_arcsec": [
+        0.9999974275174861
+      ]
+    },
+    {
+      "radius_arcsec": 1.0,
+      "actual_separation_arcsec": 1.000001,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 1.0,
+      "actual_separation_arcsec": 1.5,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 2.0,
+      "actual_separation_arcsec": 1.0,
+      "found": true,
+      "returned_arcsec": [
+        1.0000021509812465
+      ]
+    },
+    {
+      "radius_arcsec": 2.0,
+      "actual_separation_arcsec": 1.999998,
+      "found": true,
+      "returned_arcsec": [
+        1.9999972167769118
+      ]
+    },
+    {
+      "radius_arcsec": 2.0,
+      "actual_separation_arcsec": 2.000002,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 2.0,
+      "actual_separation_arcsec": 3.0,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 3.0,
+      "actual_separation_arcsec": 1.5,
+      "found": true,
+      "returned_arcsec": [
+        1.5000008647455443
+      ]
+    },
+    {
+      "radius_arcsec": 3.0,
+      "actual_separation_arcsec": 2.999997,
+      "found": true,
+      "returned_arcsec": [
+        2.9999970060471597
+      ]
+    },
+    {
+      "radius_arcsec": 3.0,
+      "actual_separation_arcsec": 3.0000029999999995,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 3.0,
+      "actual_separation_arcsec": 4.5,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 10.0,
+      "actual_separation_arcsec": 5.0,
+      "found": true,
+      "returned_arcsec": [
+        5.000000363417224
+      ]
+    },
+    {
+      "radius_arcsec": 10.0,
+      "actual_separation_arcsec": 9.99999,
+      "found": true,
+      "returned_arcsec": [
+        9.99998986359949
+      ]
+    },
+    {
+      "radius_arcsec": 10.0,
+      "actual_separation_arcsec": 10.00001,
+      "found": false,
+      "returned_arcsec": []
+    },
+    {
+      "radius_arcsec": 10.0,
+      "actual_separation_arcsec": 15.0,
+      "found": false,
+      "returned_arcsec": []
+    }
+  ]
+}

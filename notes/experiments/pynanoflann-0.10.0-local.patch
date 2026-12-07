@@ -1,0 +1,234 @@
+--- a/src/pynanoflann.cpp
++++ b/src/pynanoflann.cpp
+@@ -57,14 +57,15 @@
+   size_t n_points, dim;
+ 
+   KDTreeNumpyAdaptor(const f_numpy_array_t &points,
+-                     const int leaf_max_size = 10)
++                     const int leaf_max_size = 10, unsigned int n_thread_build = 1)
+   {
+     buf = points.template unchecked<2>().data(0, 0);
+     n_points = points.shape(0);
+     dim = points.shape(1);
+ 
+     index = new index_t(
+-        dim, *this, nanoflann::KDTreeSingleIndexAdaptorParams(leaf_max_size));
++        dim, *this, nanoflann::KDTreeSingleIndexAdaptorParams(leaf_max_size,
++            nanoflann::KDTreeSingleIndexAdaptorFlags::SkipInitialBuildIndex, n_thread_build));
+   }
+ 
+   ~KDTreeNumpyAdaptor() { delete index; }
+@@ -138,47 +139,50 @@
+                         pybind11::array::c_style | pybind11::array::forcecast>;
+ 
+   KDTree(size_t n_neighbors = 10, size_t leaf_size = 10,
+-         std::string metric = "l2", float radius = 1.0f);
+-  void fit(f_numpy_array_t points, std::string index_path)
+-  {
++         std::string metric = "l2", num_t radius = 1.0f);
++  void fit(f_numpy_array_t points, std::string index_path, unsigned int n_thread_build = 1)
++  {
++    if (n_thread_build < 1) throw std::invalid_argument("n_thread_build must be positive");
++    delete index;
++    index = nullptr;
+     // Dynamic template instantiation for the popular use cases
+     switch (points.shape(1))
+     {
+     case 1:
+       if (metric == "l2")
+-        index = new KDTreeNumpyAdaptor<num_t, 1>(points, leaf_size);
++        index = new KDTreeNumpyAdaptor<num_t, 1>(points, leaf_size, n_thread_build);
+       else
+         index = new KDTreeNumpyAdaptor<num_t, 1, nanoflann::metric_L1>(
+-            points, leaf_size);
++            points, leaf_size, n_thread_build);
+       break;
+     case 2:
+       if (metric == "l2")
+-        index = new KDTreeNumpyAdaptor<num_t, 2>(points, leaf_size);
++        index = new KDTreeNumpyAdaptor<num_t, 2>(points, leaf_size, n_thread_build);
+       else
+         index = new KDTreeNumpyAdaptor<num_t, 2, nanoflann::metric_L1>(
+-            points, leaf_size);
++            points, leaf_size, n_thread_build);
+       break;
+     case 3:
+       if (metric == "l2")
+-        index = new KDTreeNumpyAdaptor<num_t, 3>(points, leaf_size);
++        index = new KDTreeNumpyAdaptor<num_t, 3>(points, leaf_size, n_thread_build);
+       else
+         index = new KDTreeNumpyAdaptor<num_t, 3, nanoflann::metric_L1>(
+-            points, leaf_size);
++            points, leaf_size, n_thread_build);
+       break;
+     case 4:
+       if (metric == "l2")
+-        index = new KDTreeNumpyAdaptor<num_t, 4>(points, leaf_size);
++        index = new KDTreeNumpyAdaptor<num_t, 4>(points, leaf_size, n_thread_build);
+       else
+         index = new KDTreeNumpyAdaptor<num_t, 4, nanoflann::metric_L1>(
+-            points, leaf_size);
++            points, leaf_size, n_thread_build);
+       break;
+     default:
+       // Arbitrary dim but works slightly slower
+       if (metric == "l2")
+-        index = new KDTreeNumpyAdaptor<num_t, -1>(points, leaf_size);
++        index = new KDTreeNumpyAdaptor<num_t, -1>(points, leaf_size, n_thread_build);
+       else
+         index = new KDTreeNumpyAdaptor<num_t, -1, nanoflann::metric_L1>(
+-            points, leaf_size);
++            points, leaf_size, n_thread_build);
+       break;
+     }
+     if (index_path.size())
+@@ -199,24 +203,68 @@
+       f_numpy_array_t array, size_t n_neighbors, size_t nThreads = 1);
+ 
+   std::pair<std::vector<std::vector<num_t>>, vvi> radius_neighbors(
+-      f_numpy_array_t, float radius = 1.0f);
++      f_numpy_array_t, num_t radius = 1.0f);
+   std::pair<std::vector<std::vector<num_t>>, vvi>
+-  radius_neighbors_multithreaded(f_numpy_array_t, float radius = 1.0f,
++  radius_neighbors_multithreaded(f_numpy_array_t, num_t radius = 1.0f,
+                                  size_t nThreads = 1);
+ 
++  std::pair<pybind11::array_t<int64_t>, pybind11::array_t<int64_t>>
++  radius_neighbors_flat(f_numpy_array_t array, num_t squared_radius, size_t nThreads = 1)
++  {
++    if (nThreads < 1) throw std::invalid_argument("nThreads must be positive");
++    auto mat = array.template unchecked<2>();
++    const num_t *data = mat.data(0, 0);
++    const size_t n = mat.shape(0), dim = mat.shape(1);
++    nThreads = std::min(nThreads, std::max(size_t(1), n));
++    using Pair = std::pair<int64_t, int64_t>;
++    std::vector<std::vector<Pair>> matches(nThreads);
++    const size_t batch = (n + nThreads - 1) / nThreads;
++    auto search = [&](size_t t) {
++      std::vector<nanoflann::ResultItem<size_t, num_t>> found;
++      nanoflann::SearchParameters params;
++      params.sorted = false;
++      for (size_t i = t * batch; i < std::min(n, (t + 1) * batch); ++i) {
++        index->radiusSearch(data + i * dim, squared_radius, found, params);
++        for (const auto &item : found) matches[t].emplace_back(i, item.first);
++      }
++    };
++    {
++      pybind11::gil_scoped_release release;
++      if (nThreads == 1) search(0);
++      else {
++        std::vector<std::thread> pool;
++        for (size_t t = 0; t < nThreads; ++t) pool.emplace_back(search, t);
++        for (auto &t : pool) t.join();
++      }
++    }
++    size_t count = 0;
++    for (const auto &part : matches) count += part.size();
++    pybind11::array_t<int64_t> rows(count), columns(count);
++    auto *row = rows.mutable_data();
++    auto *column = columns.mutable_data();
++    size_t offset = 0;
++    for (const auto &part : matches) {
++      for (const auto &pair : part) {
++        row[offset] = pair.first;
++        column[offset++] = pair.second;
++      }
++    }
++    return std::make_pair(rows, columns);
++  }
++
+   int save_index(const std::string &path);
+ 
+-  AbstractKDTree<num_t> *index;
++  AbstractKDTree<num_t> *index = nullptr;
+ 
+ private:
+   size_t n_neighbors, leaf_size;
+   std::string metric;
+-  float radius;
++  num_t radius;
+ };
+ 
+ template <typename num_t>
+ KDTree<num_t>::KDTree(size_t n_neighbors, size_t leaf_size, std::string metric,
+-                      float radius)
++                      num_t radius)
+     : n_neighbors(n_neighbors),
+       leaf_size(leaf_size),
+       metric(metric),
+@@ -256,7 +304,7 @@
+ 
+ template <typename num_t>
+ std::pair<std::vector<std::vector<num_t>>, vvi> KDTree<num_t>::radius_neighbors(
+-    f_numpy_array_t array, float radius)
++    f_numpy_array_t array, num_t radius)
+ {
+   auto mat = array.template unchecked<2>();
+   const num_t *query_data = mat.data(0, 0);
+@@ -287,7 +335,7 @@
+ template <typename num_t>
+ std::pair<std::vector<std::vector<num_t>>, vvi>
+ KDTree<num_t>::radius_neighbors_multithreaded(f_numpy_array_t array,
+-                                              float radius, size_t nThreads)
++                                              num_t radius, size_t nThreads)
+ {
+   auto mat = array.template unchecked<2>();
+   const num_t *query_data = mat.data(0, 0);
+@@ -471,23 +519,25 @@
+ {
+   pybind11::class_<KDTree<float>>(m, "KDTree32")
+       .def(pybind11::init<size_t, size_t, std::string, float>())
+-      .def("fit", &KDTree<float>::fit)
++      .def("fit", &KDTree<float>::fit, pybind11::arg("points"), pybind11::arg("index_path"), pybind11::arg("n_thread_build") = 1)
+       .def("kneighbors", &KDTree<float>::kneighbors)
+       .def("kneighbors_multithreaded", &KDTree<float>::kneighbors_multithreaded)
+       .def("radius_neighbors", &KDTree<float>::radius_neighbors)
+       .def("radius_neighbors_multithreaded",
+            &KDTree<float>::radius_neighbors_multithreaded)
++      .def("radius_neighbors_flat", &KDTree<float>::radius_neighbors_flat)
+       .def("save_index", &KDTree<float>::save_index);
+ 
+   pybind11::class_<KDTree<double>>(m, "KDTree64")
+-      .def(pybind11::init<size_t, size_t, std::string, float>())
+-      .def("fit", &KDTree<double>::fit)
++      .def(pybind11::init<size_t, size_t, std::string, double>())
++      .def("fit", &KDTree<double>::fit, pybind11::arg("points"), pybind11::arg("index_path"), pybind11::arg("n_thread_build") = 1)
+       .def("kneighbors", &KDTree<double>::kneighbors)
+       .def("kneighbors_multithreaded",
+            &KDTree<double>::kneighbors_multithreaded)
+       .def("radius_neighbors", &KDTree<double>::radius_neighbors)
+       .def("radius_neighbors_multithreaded",
+            &KDTree<double>::radius_neighbors_multithreaded)
++      .def("radius_neighbors_flat", &KDTree<double>::radius_neighbors_flat)
+       .def("save_index", &KDTree<double>::save_index);
+ 
+   m.def("batched_kneighbors32", &batched_kneighbors<float>,
+--- a/pynanoflann/nanoflann.py
++++ b/pynanoflann/nanoflann.py
+@@ -86,13 +86,16 @@
+             self.leaf_size = leaf_size
+             self.metric = metric
+ 
+-    def fit(self, X: np.ndarray, index_path: Optional[str] = None):
++    def fit(self, X: np.ndarray, index_path: Optional[str] = None, n_thread_build: int = 1):
+         """
+         Args:
+             X: np.ndarray data to use
+             index_path: str Path to a previously built index. Allows you to not rebuild index.
+                 NOTE: Must use the same data on which the index was built.
+         """
++        if isinstance(n_thread_build, bool) or not isinstance(n_thread_build, int) or n_thread_build < 1:
++            raise ValueError("n_thread_build must be a positive integer")
++        X = np.ascontiguousarray(X)
+         _check_arg(X)
+         if X.dtype == np.float32:
+             self.index = nanoflann_ext.KDTree32(
+@@ -109,7 +112,7 @@
+                 "Consider a more suitable search structure."
+             )
+ 
+-        self.index.fit(X, index_path if index_path is not None else "")
++        self.index.fit(X, index_path if index_path is not None else "", n_thread_build)
+         self._fit_X = X
+ 
+     def kneighbors(self, X, n_neighbors=None, n_jobs=1):

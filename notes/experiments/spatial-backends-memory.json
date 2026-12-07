@@ -1,0 +1,51 @@
+{
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "shape": "clusters",
+  "dedupe_arcsec": 0.2,
+  "trials": [
+    {
+      "backend": "scipy",
+      "rows": 500000,
+      "peak_before_build_bytes": 183713792,
+      "peak_after_build_bytes": 269172736,
+      "pairs": 561322,
+      "prepare_s": 0.35780808283016086,
+      "search_and_dedupe_s": 0.6301297922618687,
+      "total_s": 0.9879378750920296,
+      "index_hash": "838a169d506d317367dde87152196aef5bd0472eaf9149f174b038d10621c0ec"
+    },
+    {
+      "backend": "scipy-w4-loose-chunks",
+      "rows": 500000,
+      "peak_before_build_bytes": 183894016,
+      "peak_after_build_bytes": 263520256,
+      "pairs": 561322,
+      "prepare_s": 0.3859473750926554,
+      "search_and_dedupe_s": 0.46771166706457734,
+      "total_s": 0.8536590421572328,
+      "index_hash": "838a169d506d317367dde87152196aef5bd0472eaf9149f174b038d10621c0ec"
+    },
+    {
+      "backend": "nano-flat-b4-q4",
+      "rows": 500000,
+      "peak_before_build_bytes": 183959552,
+      "peak_after_build_bytes": 240500736,
+      "pairs": 561322,
+      "prepare_s": 0.1463191662915051,
+      "search_and_dedupe_s": 0.6222695419564843,
+      "total_s": 0.7685887082479894,
+      "index_hash": "838a169d506d317367dde87152196aef5bd0472eaf9149f174b038d10621c0ec"
+    },
+    {
+      "backend": "htm14",
+      "rows": 500000,
+      "peak_before_build_bytes": 183779328,
+      "peak_after_build_bytes": 265830400,
+      "pairs": 561322,
+      "prepare_s": 1.1672660410404205,
+      "search_and_dedupe_s": 10.64747687522322,
+      "total_s": 11.81474291626364,
+      "index_hash": "838a169d506d317367dde87152196aef5bd0472eaf9149f174b038d10621c0ec"
+    }
+  ]
+}

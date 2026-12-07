@@ -1,0 +1,503 @@
+{
+  "date": "2026-12-07",
+  "platform": "macOS-27.2.1-arm64-arm-64bit",
+  "versions": {
+    "s2": "0.14.0",
+    "abseil": "20250814.1",
+    "hpgeom": "1.7.1",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "pynanoflann": "0.10.0",
+    "pybind11": "3.1.0",
+    "python": "3.12.12"
+  },
+  "configs": {
+    "scipy": {
+      "kind": "scipy"
+    },
+    "nano-flat-b4-q4": {
+      "kind": "nano",
+      "build_threads": 4,
+      "query_threads": 4,
+      "flat": true
+    },
+    "s2-q4": {
+      "kind": "s2",
+      "query_threads": 4
+    },
+    "hp-ring1024-q4": {
+      "kind": "hp",
+      "query_threads": 4,
+      "nside": 1024,
+      "grouped": false,
+      "nest": false
+    },
+    "hp-ring1024-cell-q4": {
+      "kind": "hp",
+      "query_threads": 4,
+      "nside": 1024,
+      "grouped": true,
+      "nest": false
+    },
+    "hp-ring4096-q1": {
+      "kind": "hp",
+      "query_threads": 1,
+      "nside": 4096,
+      "grouped": false,
+      "nest": false
+    },
+    "hp-ring4096-q4": {
+      "kind": "hp",
+      "query_threads": 4,
+      "nside": 4096,
+      "grouped": false,
+      "nest": false
+    },
+    "hp-ring4096-cell-q4": {
+      "kind": "hp",
+      "query_threads": 4,
+      "nside": 4096,
+      "grouped": true,
+      "nest": false
+    },
+    "hp-ring16384-q4": {
+      "kind": "hp",
+      "query_threads": 4,
+      "nside": 16384,
+      "grouped": false,
+      "nest": false
+    },
+    "hp-ring16384-cell-q4": {
+      "kind": "hp",
+      "query_threads": 4,
+      "nside": 16384,
+      "grouped": true,
+      "nest": false
+    }
+  },
+  "correctness": {
+    "scipy": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": [
+        {
+          "case": "cutoff",
+          "radius": 0.01,
+          "pairs": 1
+        }
+      ]
+    },
+    "nano-flat-b4-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "s2-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring1024-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring1024-cell-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring4096-q1": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring4096-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring4096-cell-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring16384-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    },
+    "hp-ring16384-cell-q4": {
+      "cases": 21,
+      "failures": [],
+      "boundary_rounding": []
+    }
+  },
+  "results": [
+    {
+      "prepare_s": 0.050604875199496746,
+      "search_and_dedupe_s": 0.08020537486299872,
+      "total_s": 0.13081025006249547,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "s2-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 0,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.040644333232194185,
+      "search_and_dedupe_s": 0.25756912492215633,
+      "total_s": 0.2982134581543505,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring16384-cell-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 0,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.020262958016246557,
+      "search_and_dedupe_s": 0.19395700003951788,
+      "total_s": 0.21421995805576444,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring1024-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 0,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.03045391710475087,
+      "search_and_dedupe_s": 0.12737974990159273,
+      "total_s": 0.1578336670063436,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring4096-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 0,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.01758362492546439,
+      "search_and_dedupe_s": 0.4795523751527071,
+      "total_s": 0.4971360000781715,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring1024-cell-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 0,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.0898170000873506,
+      "search_and_dedupe_s": 0.08187679201364517,
+      "total_s": 0.17169379210099578,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "scipy",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 0,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.02763937506824732,
+      "search_and_dedupe_s": 0.35436083329841495,
+      "total_s": 0.38200020836666226,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring4096-q1",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 0,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.03074824996292591,
+      "search_and_dedupe_s": 0.07362804189324379,
+      "total_s": 0.1043762918561697,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "nano-flat-b4-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 0,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.04193383269011974,
+      "search_and_dedupe_s": 0.12314741685986519,
+      "total_s": 0.16508124954998493,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring16384-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 0,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.027860792353749275,
+      "search_and_dedupe_s": 0.14730562502518296,
+      "total_s": 0.17516641737893224,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring4096-cell-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 0,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.05054845940321684,
+      "search_and_dedupe_s": 0.07943879067897797,
+      "total_s": 0.1299872500821948,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "s2-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 1,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.0176870827563107,
+      "search_and_dedupe_s": 0.5124890841543674,
+      "total_s": 0.5301761669106781,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring1024-cell-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 1,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.042548416182398796,
+      "search_and_dedupe_s": 0.25486575020477176,
+      "total_s": 0.29741416638717055,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring16384-cell-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 1,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.03060141671448946,
+      "search_and_dedupe_s": 0.07413804205134511,
+      "total_s": 0.10473945876583457,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "nano-flat-b4-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 1,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.028984833043068647,
+      "search_and_dedupe_s": 0.14679412497207522,
+      "total_s": 0.17577895801514387,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring4096-cell-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 1,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.08249258296564221,
+      "search_and_dedupe_s": 0.08169833431020379,
+      "total_s": 0.164190917275846,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "scipy",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 1,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.017799874767661095,
+      "search_and_dedupe_s": 0.1934392089024186,
+      "total_s": 0.2112390836700797,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring1024-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 1,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.02949554193764925,
+      "search_and_dedupe_s": 0.35464587481692433,
+      "total_s": 0.3841414167545736,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring4096-q1",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 1,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.04080012487247586,
+      "search_and_dedupe_s": 0.12263858411461115,
+      "total_s": 0.163438708987087,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring16384-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 1,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.028348499909043312,
+      "search_and_dedupe_s": 0.12689500022679567,
+      "total_s": 0.15524350013583899,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring4096-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 1,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.030455249827355146,
+      "search_and_dedupe_s": 0.0735466661863029,
+      "total_s": 0.10400191601365805,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "nano-flat-b4-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 2,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.017163833137601614,
+      "search_and_dedupe_s": 0.4773233337327838,
+      "total_s": 0.4944871668703854,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring1024-cell-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 2,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.027582791168242693,
+      "search_and_dedupe_s": 0.35452662501484156,
+      "total_s": 0.38210941618308425,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring4096-q1",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 2,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.02808504132553935,
+      "search_and_dedupe_s": 0.12675049994140863,
+      "total_s": 0.15483554126694798,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring4096-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 2,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.027828709222376347,
+      "search_and_dedupe_s": 0.14701037481427193,
+      "total_s": 0.17483908403664827,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring4096-cell-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 2,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.08229979174211621,
+      "search_and_dedupe_s": 0.08147791726514697,
+      "total_s": 0.16377770900726318,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "scipy",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 2,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.017723666969686747,
+      "search_and_dedupe_s": 0.19357412494719028,
+      "total_s": 0.21129779191687703,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring1024-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 2,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.040590125136077404,
+      "search_and_dedupe_s": 0.25491524999961257,
+      "total_s": 0.29550537513569,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring16384-cell-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 2,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.04058779217302799,
+      "search_and_dedupe_s": 0.12230258295312524,
+      "total_s": 0.16289037512615323,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "hp-ring16384-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 2,
+      "rows_a": 41186,
+      "rows_b": 276223
+    },
+    {
+      "prepare_s": 0.04933266621083021,
+      "search_and_dedupe_s": 0.07988554192706943,
+      "total_s": 0.12921820813789964,
+      "pairs": 22929,
+      "index_hash": "9685c2926a641bfced5f9410842c42a6f8ad557ef1474bae99bd8cc668e1d4a7",
+      "backend": "s2-q4",
+      "shape": "desi_dr1_legacy_dr9",
+      "repeat": 2,
+      "rows_a": 41186,
+      "rows_b": 276223
+    }
+  ],
+  "radius_arcsec": 1.0,
+  "dedupe_radius_arcsec": 0.2,
+  "repeats": 3,
+  "status": "complete"
+}
