@@ -29,6 +29,7 @@ import json
 import shutil
 from collections.abc import Iterable, Mapping, Sequence
 from concurrent.futures import ProcessPoolExecutor
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -50,7 +51,11 @@ from astribidem.out_of_core.regions import (
     combine_handovers,
     finish_handover,
 )
-from astribidem.sky_position_tree import float64_coordinates
+from astribidem.sky_position_tree import (
+    KDTreeConfig,
+    float64_coordinates,
+    resolve_tree_config,
+)
 
 _ARCSEC_PER_DEGREE = 3600.0
 _LAYOUT_SCHEMA = pa.schema(
@@ -183,12 +188,15 @@ def prepare_band_build(
     radius_arcsec_overrides: Mapping[tuple[str, str] | frozenset[str], float]
     | None = None,
     pairs: Iterable[tuple[str, str]] | None = None,
+    tree_config: KDTreeConfig | None = None,
 ) -> list[int]:
     """Validate the settings, record them, and return the bands to build.
 
     The band height must exceed the largest pair or dedupe radius: otherwise a
     pair between rows two bands apart could be missed by every band.
+    ``tree_config`` is saved in the plan for every ``build_band`` worker.
     """
+    tree_config = resolve_tree_config(tree_config)
     layout_directory = Path(layout_directory)
     edges_directory = Path(edges_directory)
     layout = read_layout(layout_directory)
@@ -218,6 +226,7 @@ def prepare_band_build(
     edges_directory.mkdir(parents=True, exist_ok=True)
     plan = {
         "layout": str(layout_directory.resolve()),
+        "tree_config": asdict(tree_config),
         "band_height_deg": layout["band_height_deg"],
         "bands": bands,
         "surveys": list(settings.survey_names),
@@ -287,7 +296,10 @@ def build_band(edges_directory: str | Path, band: int, *, workers: int = 1) -> N
     edges_directory = Path(edges_directory)
     plan, settings = _read_plan(edges_directory)
     segment, handover = build_region(
-        settings, _band_region(plan, settings, band), workers=workers
+        settings,
+        _band_region(plan, settings, band),
+        workers=workers,
+        tree_config=KDTreeConfig(**plan.get("tree_config", {})),
     )
     write_segment(edges_directory, f"band-{band}", segment)
     _write_handover(edges_directory / _HANDOVERS / f"band-{band}", settings, handover)
@@ -518,6 +530,7 @@ def build_edges_by_band(
     radius_arcsec_overrides: Mapping[tuple[str, str] | frozenset[str], float]
     | None = None,
     pairs: Iterable[tuple[str, str]] | None = None,
+    tree_config: KDTreeConfig | None = None,
     workers: int = 1,
     band_processes: int = 1,
     max_carried_rows: int | None = None,
@@ -536,6 +549,7 @@ def build_edges_by_band(
         dedupe_radius_arcsec_overrides=dedupe_radius_arcsec_overrides,
         radius_arcsec_overrides=radius_arcsec_overrides,
         pairs=pairs,
+        tree_config=tree_config,
     )
     tasks = [(str(edges_directory), band, workers) for band in bands]
     if band_processes > 1:

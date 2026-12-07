@@ -39,7 +39,7 @@ from astribidem.edges import (
     sky_position_trees,
 )
 from astribidem.index_table import pair_name
-from astribidem.sky_position_tree import SkyPositionTree, resolve_workers
+from astribidem.sky_position_tree import KDTreeConfig, SkyPositionTree, resolve_workers
 
 SINGLE_SEGMENT = "segment-0"
 _DROPPED = "dropped"
@@ -314,6 +314,7 @@ def build_edges_to_directory(
     | None = None,
     pairs: Iterable[tuple[str, str]] | None = None,
     workers: int = 1,
+    tree_config: KDTreeConfig | None = None,
     chunk_rows: int | None = None,
 ) -> None:
     """Build candidate edges, writing each chunk of pairs to disk as it is found.
@@ -326,7 +327,7 @@ def build_edges_to_directory(
     memory throughout; to build or load the trees yourself and hold fewer at
     once, use ``build_edges_from_trees_to_directory``.
     """
-    trees = sky_position_trees(coordinates)
+    trees = sky_position_trees(coordinates, tree_config=tree_config)
     del coordinates
     build_edges_from_trees_to_directory(
         trees,

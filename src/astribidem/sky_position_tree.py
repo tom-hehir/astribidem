@@ -6,8 +6,8 @@ Every query is exact, because a missed pair would silently become a duplicate
 entity. The trees guarantee:
 
 - one ``SkyPositionTree`` per survey serves its dedupe self-match and every pair
-  it takes part in; trees are built with ``compact_nodes=True,
-  balanced_tree=True``, which reference the coordinates rather than copy them;
+  it takes part in; ``KDTreeConfig`` controls construction with unchanged
+  defaults. Trees reference the coordinates rather than copy them;
 - the boundary is inclusive: pairs at exactly the radius are emitted
   (separation <= r). scipy's ``query(distance_upper_bound=...)`` is exclusive
   at the bound, so the k-truncated path raises the bound by one ulp;
@@ -34,7 +34,9 @@ import warnings
 from collections import deque
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from itertools import pairwise
+from numbers import Integral
 from pathlib import Path
 
 import numpy as np
@@ -42,6 +44,41 @@ from scipy.spatial import cKDTree
 
 DEG_TO_RAD = math.pi / 180.0
 _ARCSEC_TO_RAD = math.pi / (180.0 * 3600.0)
+
+
+@dataclass(frozen=True)
+class KDTreeConfig:
+    """SciPy tree construction settings, shared by survey and chunk trees.
+
+    ``leafsize`` sets the brute-force leaf threshold. ``compact_nodes``
+    tightens node bounds to the data; ``balanced_tree`` uses median rather
+    than midpoint splits. Disabling either may shorten construction at the
+    cost of query speed. These settings tune performance, not the matching
+    radius or association policy. Defaults preserve existing behaviour.
+    """
+
+    leafsize: int = 16
+    compact_nodes: bool = True
+    balanced_tree: bool = True
+
+    def __post_init__(self) -> None:
+        if isinstance(self.leafsize, bool) or not isinstance(self.leafsize, Integral):
+            raise TypeError("leafsize must be a positive integer")
+        if self.leafsize < 1:
+            raise ValueError("leafsize must be a positive integer")
+        object.__setattr__(self, "leafsize", int(self.leafsize))
+        for name in ("compact_nodes", "balanced_tree"):
+            if not isinstance(getattr(self, name), bool):
+                raise TypeError(f"{name} must be a bool")
+
+
+def resolve_tree_config(tree_config: KDTreeConfig | None) -> KDTreeConfig:
+    """Validate the construction configuration, supplying the default."""
+    if tree_config is None:
+        return KDTreeConfig()
+    if not isinstance(tree_config, KDTreeConfig):
+        raise TypeError("tree_config must be a KDTreeConfig or None")
+    return tree_config
 
 
 def float64_coordinates(
@@ -175,26 +212,41 @@ class SkyPositionTree:
     """
 
     def __init__(
-        self, ra: np.ndarray, dec: np.ndarray, *, name: str | None = None
+        self,
+        ra: np.ndarray,
+        dec: np.ndarray,
+        *,
+        name: str | None = None,
+        tree_config: KDTreeConfig | None = None,
     ) -> None:
+        self.tree_config = resolve_tree_config(tree_config)
         ra_shape, dec_shape = np.shape(ra), np.shape(dec)
         if len(ra_shape) != 1 or len(dec_shape) != 1 or ra_shape != dec_shape:
             where = f"survey {name!r}: " if name is not None else ""
             raise ValueError(f"{where}ra/dec must be aligned 1-D arrays")
         self.xyz = radec_to_xyz(ra, dec, name=name)
-        self.tree = cKDTree(self.xyz, compact_nodes=True, balanced_tree=True)
+        self.tree = self._make_tree(self.xyz)
+
+    def _make_tree(self, xyz: np.ndarray) -> cKDTree:
+        return cKDTree(
+            xyz,
+            leafsize=self.tree_config.leafsize,
+            compact_nodes=self.tree_config.compact_nodes,
+            balanced_tree=self.tree_config.balanced_tree,
+        )
 
     def __len__(self) -> int:
         return len(self.xyz)
 
-    # Pickle only the cKDTree: it holds the unit vectors, and restoring ``xyz``
-    # from it keeps the two sharing one buffer, as after construction.
+    # Pickle the cKDTree and construction settings. Restoring ``xyz`` from
+    # the tree keeps one shared coordinate buffer, as after construction.
     def __getstate__(self) -> dict:
-        return {"tree": self.tree}
+        return {"tree": self.tree, "tree_config": self.tree_config}
 
     def __setstate__(self, state: dict) -> None:
         self.tree = state["tree"]
         self.xyz = self.tree.data
+        self.tree_config = resolve_tree_config(state.get("tree_config"))
 
     def save(self, path: str | Path) -> None:
         """Write the tree to ``path``, for ``load`` to restore without rebuilding.
@@ -322,9 +374,7 @@ class SkyPositionTree:
             if lo == 0 and hi == len(self.xyz):
                 sub_tree = self.tree  # single chunk: reuse the built tree
             else:
-                sub_tree = cKDTree(
-                    self.xyz[lo:hi], compact_nodes=True, balanced_tree=True
-                )
+                sub_tree = self._make_tree(self.xyz[lo:hi])
             m = sub_tree.sparse_distance_matrix(
                 other.tree, max_distance=chord, output_type="ndarray"
             )

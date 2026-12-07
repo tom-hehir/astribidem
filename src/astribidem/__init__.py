@@ -37,7 +37,7 @@ from astribidem.out_of_core.banded import (
     write_band_layout,
 )
 from astribidem.out_of_core.index_files import resolve_to_file
-from astribidem.sky_position_tree import SkyPositionTree
+from astribidem.sky_position_tree import KDTreeConfig, SkyPositionTree
 from astribidem.uids import match_uids
 
 __version__ = version("astribidem")
@@ -51,6 +51,7 @@ __all__ = [
     "DegenerateCrossmatchConfig",
     "EntitySelectionConfig",
     "EntitywiseCrossmatchConfig",
+    "KDTreeConfig",
     "PairEdges",
     "SpatialLink",
     "UIDLink",
