@@ -117,9 +117,7 @@ gives construction cost more weight than repeated queries on a fixed index.
 For example, a candidate for a single sky-patch join is:
 
 ```python
-tree_config = KDTreeConfig(
-    leafsize=16, compact_nodes=True, balanced_tree=False
-)
+tree_config = KDTreeConfig(leafsize=16, compact_nodes=True, balanced_tree=False)
 ```
 
 These are settings to benchmark, not automatic prescriptions. Start with
